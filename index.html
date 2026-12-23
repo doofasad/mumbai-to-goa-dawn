@@ -164,21 +164,29 @@ function townLights(o){
     ctx.fillRect(x,y,2.2,2.2);
   }
   // sodium glow pools
-  for(let i=0;i<7;i++){
-    const gx=((i*0.23+0.08)*W);
-    const g=ctx.createRadialGradient(gx,H*0.755,0,gx,H*0.755,W*0.22);
-    g.addColorStop(0,'rgba(255,152,84,.22)');
-    g.addColorStop(.45,'rgba(255,140,76,.09)');
+  for(let i=0;i<6;i++){
+    const gx=((i*0.26+0.08)*W);
+    const g=ctx.createRadialGradient(gx,H*0.775,0,gx,H*0.775,W*0.34);
+    g.addColorStop(0,'rgba(255,152,84,.24)');
+    g.addColorStop(.40,'rgba(255,140,76,.10)');
+    g.addColorStop(.72,'rgba(255,130,70,0)');
     g.addColorStop(1,'rgba(255,130,70,0)');
-    ctx.fillStyle=g;ctx.fillRect(gx-W*0.22,H*0.60,W*0.44,H*0.30);
+    ctx.fillStyle=g;ctx.fillRect(gx-W*0.34,H*0.40,W*0.68,H*0.60);
   }
 }
 function huts(o){
+  let k=0;
   for(const [u,w,h] of HUT_X){
     const x=o+u*TILE, y=H*0.878;
     ctx.fillStyle='#06080d';
-    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w*0.5,y-h*1.6);ctx.lineTo(x+w,y);ctx.closePath();ctx.fill();
-    ctx.fillRect(x+w*0.08,y,w*0.84,h*0.75);
+    if(k%3===0){
+      ctx.fillRect(x,y-h*1.1,w,h*1.1);
+      ctx.fillRect(x+w*0.15,y-h*1.45,w*0.7,h*0.4);
+    } else {
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w*0.5,y-h*1.6);ctx.lineTo(x+w,y);ctx.closePath();ctx.fill();
+      ctx.fillRect(x+w*0.08,y,w*0.84,h*0.75);
+    }
+    k++;
   }
 }
 function palms(o){
@@ -299,6 +307,7 @@ function frame(now){
   // viaduct appears mid journey
   if(b>1.5&&b<3.6){ctx.save();ctx.globalAlpha=Math.min(1,(b-1.5)*2)*Math.min(1,(3.6-b)*2);
     layer(pp*900+900,viaduct);ctx.restore();}
+  ctx.fillStyle='#05070b';ctx.fillRect(0,H*0.878,W,H*0.14);
   layer(t*0.03+pp*640,huts);
   // palms near coast
   if(pp>0.50){ctx.save();ctx.globalAlpha=Math.min(1,(pp-0.50)*3);layer(t*0.02+pp*900,palms);ctx.restore();}
