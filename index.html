@@ -7,156 +7,30 @@
 <link rel="icon" href="data:,">
 <style>
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0;background:#060913;color:#fafaf9;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  html,body{margin:0;padding:0;background:#050814;color:#fafaf9;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
   #spacer{height:1400vh}
-  #viewport{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;touch-action:pan-y}
-  #fx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:2}
-  svg#scene{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
-  .top-bar{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:18px;right:18px;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:10px;pointer-events:none;flex-wrap:wrap}
-  .chip{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;padding:7px 13px;border-radius:999px;background:rgba(7,11,22,.62);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);color:rgba(250,250,249,.9);font-variant-numeric:tabular-nums}
-  .kinetic-wrap{position:fixed;left:clamp(18px,6vw,72px);right:clamp(44px,8vw,96px);top:clamp(70px,11vh,112px);z-index:9;pointer-events:none}
-  .k-meta{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#fbbf24;margin-bottom:8px;font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,.6)}
-  .k-head{margin:0;font-size:clamp(34px,7.6vw,96px);font-weight:900;letter-spacing:-.04em;line-height:.95;text-transform:uppercase;will-change:transform;text-shadow:0 8px 32px rgba(0,0,0,.65)}
-  .k-sub{margin:12px 0 0;font-size:clamp(13.5px,1.65vw,17px);line-height:1.45;color:rgba(250,250,249,.86);max-width:44ch;text-shadow:0 2px 14px rgba(0,0,0,.75)}
-  .controls{position:fixed;left:clamp(18px,6vw,72px);bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:12;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .pill{height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(7,11,22,.72);color:#fafaf9;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;letter-spacing:.14em;font-weight:700;cursor:pointer;backdrop-filter:blur(8px);transition:background .2s ease,transform .15s ease}
+  #stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+  .top-bar{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:16px;right:16px;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none;flex-wrap:wrap}
+  .chip{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;padding:7px 12px;border-radius:999px;background:rgba(5,8,20,.62);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);color:rgba(250,250,249,.92);font-variant-numeric:tabular-nums}
+  .kinetic-wrap{position:fixed;left:clamp(20px,5.5vw,72px);right:clamp(42px,8vw,96px);top:clamp(74px,11vh,114px);z-index:9;pointer-events:none}
+  .k-meta{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#fbbf24;margin-bottom:8px;font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+  .k-head{margin:0;font-size:clamp(32px,7.2vw,88px);font-weight:900;letter-spacing:-.035em;line-height:.96;text-transform:uppercase;text-shadow:0 8px 30px rgba(0,0,0,.65)}
+  .k-sub{margin:10px 0 0;font-size:clamp(13px,1.6vw,16.5px);line-height:1.45;color:rgba(250,250,249,.86);max-width:42ch;text-shadow:0 2px 14px rgba(0,0,0,.75)}
+  .controls{position:fixed;left:clamp(20px,5.5vw,72px);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:12;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pill{height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(5,8,20,.74);color:#fafaf9;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;letter-spacing:.14em;font-weight:700;cursor:pointer;backdrop-filter:blur(8px);transition:background .2s ease,transform .15s ease}
   .pill:active{transform:scale(.96)}
   .pill[aria-pressed="true"]{background:#fbbf24;border-color:#fbbf24;color:#09090b}
-  .scroll-cue{position:fixed;right:clamp(18px,5vw,56px);bottom:calc(28px + env(safe-area-inset-bottom,0px));z-index:10;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(250,250,249,.82);pointer-events:none;transition:opacity .4s ease;animation:mgPulse 2.2s ease-in-out infinite}
+  .scroll-cue{position:fixed;right:clamp(18px,5vw,56px);bottom:calc(26px + env(safe-area-inset-bottom,0px));z-index:10;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(250,250,249,.82);pointer-events:none;transition:opacity .4s ease;animation:mgPulse 2.2s ease-in-out infinite}
   @keyframes mgPulse{0%,100%{opacity:.85;transform:translateY(0)}50%{opacity:.35;transform:translateY(4px)}}
   .rail{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:12;display:flex;flex-direction:column;gap:12px}
-  .rail button{width:10px;height:10px;border-radius:999px;border:1.5px solid rgba(255,255,255,.5);background:rgba(7,11,22,.55);padding:0;cursor:pointer;transition:transform .2s ease,background .2s ease}
+  .rail button{width:10px;height:10px;border-radius:999px;border:1.5px solid rgba(255,255,255,.5);background:rgba(5,8,20,.55);padding:0;cursor:pointer;transition:transform .2s ease,background .2s ease}
   .rail button.is-now{background:#fbbf24;border-color:#fbbf24;transform:scale(1.35)}
   @media (max-width:560px){.scroll-cue{display:none}}
 </style>
 </head>
 <body>
+<canvas id="stage" aria-label="Mumbai to Goa by Dawn single scroll film"></canvas>
 <div id="spacer"></div>
-<div id="viewport">
-  <svg id="scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-label="Mumbai to Goa by Dawn parallax SVG film">
-    <defs>
-      <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop id="skyTop" offset="0%" stop-color="#060916"/>
-        <stop id="skyMid" offset="52%" stop-color="#111d3a"/>
-        <stop id="skyBot" offset="100%" stop-color="#1d365d"/>
-      </linearGradient>
-      <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
-        <stop offset="40%" stop-color="#f97316" stop-opacity="0.55"/>
-        <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
-      </radialGradient>
-      <linearGradient id="beamGrad" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stop-color="#fef08a" stop-opacity="0.65"/>
-        <stop offset="100%" stop-color="#fef08a" stop-opacity="0"/>
-      </linearGradient>
-    </defs>
-
-    <!-- Dynamic Sky -->
-    <rect width="1440" height="900" fill="url(#skyGrad)"/>
-
-    <!-- Dawn Sun & Volumetric Rays -->
-    <g id="celestial">
-      <circle cx="1080" cy="430" r="290" fill="url(#sunGlow)"/>
-      <circle cx="1080" cy="430" r="52" fill="#fde047"/>
-    </g>
-
-    <!-- CH 1: Mumbai Art Deco Skyline & Queen's Necklace -->
-    <g id="chMumbai">
-      <g fill="#090e1c" opacity="0.92">
-        <rect x="60" y="540" width="54" height="220"/><rect x="122" y="485" width="46" height="275"/>
-        <rect x="176" y="520" width="62" height="240"/><rect x="250" y="460" width="52" height="300"/>
-        <rect x="310" y="550" width="68" height="210"/><rect x="390" y="495" width="48" height="265"/>
-        <rect x="450" y="530" width="76" height="230"/><rect x="540" y="470" width="54" height="290"/>
-        <rect x="610" y="555" width="84" height="205"/><rect x="710" y="505" width="52" height="255"/>
-        <rect x="780" y="540" width="70" height="220"/><rect x="868" y="490" width="56" height="270"/>
-      </g>
-      <!-- Lit city windows -->
-      <g fill="#fbbf24" opacity="0.55">
-        <rect x="134" y="505" width="6" height="8"/><rect x="148" y="522" width="6" height="8"/>
-        <rect x="264" y="482" width="7" height="9"/><rect x="280" y="502" width="7" height="9"/>
-        <rect x="404" y="514" width="6" height="8"/><rect x="554" y="492" width="7" height="9"/>
-        <rect x="882" y="510" width="6" height="8"/><rect x="896" y="530" width="6" height="8"/>
-      </g>
-      <!-- Queen's Necklace Bay Arc -->
-      <path d="M-40 745 Q420 715 980 755 L1460 765 L1460 900 L-40 900 Z" fill="#071326"/>
-      <g id="necklaceLights" fill="#fde047">
-        <circle cx="80" cy="742" r="3.5"/><circle cx="145" cy="738" r="3.5"/><circle cx="210" cy="735" r="3.5"/>
-        <circle cx="275" cy="733" r="3.5"/><circle cx="340" cy="732" r="3.5"/><circle cx="405" cy="732" r="3.5"/>
-        <circle cx="470" cy="733" r="3.5"/><circle cx="535" cy="735" r="3.5"/><circle cx="600" cy="738" r="3.5"/>
-        <circle cx="665" cy="741" r="3.5"/><circle cx="730" cy="744" r="3.5"/><circle cx="795" cy="748" r="3.5"/>
-      </g>
-    </g>
-
-    <!-- CH 2 & 3: Sahyadri Ridges + Dudhsagar Gorge & Waterfalls -->
-    <g id="chGhats">
-      <path id="ridgeFar" d="M-200 900 L-200 540 L140 410 L440 500 L760 360 L1100 470 L1460 370 L1860 490 L2200 900 Z" fill="#101a34" opacity="0.78"/>
-      <path id="ridgeMid" d="M-200 900 L-200 600 L180 495 L500 570 L820 430 L1160 560 L1520 460 L1940 580 L2300 900 Z" fill="#0a1122" opacity="0.92"/>
-      <!-- Dudhsagar Multi-Tier Falls -->
-      <g id="dudhsagar">
-        <rect x="795" y="445" width="18" height="275" rx="9" fill="#e0f2fe" opacity="0.78"/>
-        <rect x="822" y="438" width="12" height="282" rx="6" fill="#bae6fd" opacity="0.65"/>
-        <rect x="842" y="448" width="22" height="272" rx="10" fill="#f8fafc" opacity="0.82"/>
-        <rect x="874" y="456" width="11" height="264" rx="5" fill="#e0f2fe" opacity="0.62"/>
-        <ellipse cx="838" cy="722" rx="125" ry="26" fill="#e0f2fe" opacity="0.42"/>
-      </g>
-    </g>
-
-    <!-- CH 4 & 5: Konkan Laterite Cliffs, Sea, Fishing Boats & Chapora Dawn -->
-    <g id="chCoast">
-      <rect x="0" y="720" width="1440" height="180" fill="#0c2d48" opacity="0.9"/>
-      <!-- Golden sun reflection path on water -->
-      <polygon points="1080,720 1000,900 1160,900" fill="#fbbf24" opacity="0.22"/>
-      <line x1="0" y1="742" x2="1440" y2="742" stroke="#fde047" stroke-width="2" opacity="0.35"/>
-      <line x1="0" y1="774" x2="1440" y2="774" stroke="#38bdf8" stroke-width="1.5" opacity="0.25"/>
-      <!-- Coastal Lighthouse & Beam -->
-      <g id="lighthouse">
-        <polygon points="160,720 176,610 194,610 210,720" fill="#1e293b"/>
-        <circle cx="185" cy="605" r="7" fill="#fef08a"/>
-        <polygon points="185,605 560,545 560,665" fill="url(#beamGrad)" opacity="0.55"/>
-      </g>
-      <!-- Fishing Boat Silhouettes -->
-      <g id="boat" fill="#090d16">
-        <path d="M920 765 Q965 782 1015 765 L1005 755 L930 755 Z"/>
-        <line x1="968" y1="755" x2="968" y2="718" stroke="#090d16" stroke-width="2.5"/>
-        <polygon points="968,720 998,748 968,748" fill="#1e293b"/>
-      </g>
-    </g>
-
-    <!-- Railway Viaduct + Moving Konkan Express + Headlight -->
-    <g id="viaduct">
-      <rect x="-200" y="688" width="2600" height="16" fill="#18181b"/>
-      <g fill="#09090b">
-        <rect x="60" y="704" width="36" height="196"/><rect x="250" y="704" width="36" height="196"/>
-        <rect x="440" y="704" width="36" height="196"/><rect x="630" y="704" width="36" height="196"/>
-        <rect x="820" y="704" width="36" height="196"/><rect x="1010" y="704" width="36" height="196"/>
-        <rect x="1200" y="704" width="36" height="196"/><rect x="1390" y="704" width="36" height="196"/>
-      </g>
-      <g id="train">
-        <polygon points="620,674 920,628 920,715" fill="url(#beamGrad)" opacity="0.65"/>
-        <rect x="180" y="660" width="440" height="26" rx="6" fill="#09090b" stroke="#fbbf24" stroke-width="1.5"/>
-        <g fill="#fde047" opacity="0.92">
-          <rect x="200" y="667" width="28" height="10" rx="2"/><rect x="240" y="667" width="28" height="10" rx="2"/>
-          <rect x="280" y="667" width="28" height="10" rx="2"/><rect x="320" y="667" width="28" height="10" rx="2"/>
-          <rect x="360" y="667" width="28" height="10" rx="2"/><rect x="400" y="667" width="28" height="10" rx="2"/>
-          <rect x="440" y="667" width="28" height="10" rx="2"/><rect x="480" y="667" width="28" height="10" rx="2"/>
-          <rect x="520" y="667" width="28" height="10" rx="2"/><rect x="560" y="667" width="28" height="10" rx="2"/>
-        </g>
-        <circle cx="616" cy="673" r="5" fill="#fef08a"/>
-      </g>
-    </g>
-
-    <!-- Foreground Palms -->
-    <g id="forePalms" fill="#050811">
-      <path d="M95 900 Q115 775 142 695 L154 695 Q132 775 118 900 Z"/>
-      <path d="M148 697 Q90 672 58 712 Q105 697 148 697 Z"/>
-      <path d="M148 697 Q200 668 232 708 Q182 693 148 697 Z"/>
-      <path d="M1310 900 Q1290 770 1264 688 L1252 688 Q1274 770 1288 900 Z"/>
-      <path d="M1258 690 Q1200 665 1168 705 Q1215 690 1258 690 Z"/>
-      <path d="M1258 690 Q1312 662 1344 702 Q1294 687 1258 690 Z"/>
-    </g>
-  </svg>
-  <canvas id="fx" aria-hidden="true"></canvas>
-</div>
 
 <div class="top-bar">
   <div class="chip">MUMBAI → GOA · KONKAN LINE</div>
@@ -179,14 +53,8 @@
 
 <script>
 "use strict";
-const CHAPTERS = [
-  { p: 0.00, meta: "01 / 05 · 22:45 IST · MARINE DRIVE", head: "Midnight\nDeparture", sub: "Queen’s Necklace lights curve along the Arabian Sea as the Konkan Express clears the city.", sky: ["#060916", "#111d3a", "#1d365d"] },
-  { p: 0.20, meta: "02 / 05 · 01:20 IST · BHOR GHAT", head: "Sahyadri\nSwitchbacks", sub: "Climbing stone tunnels through swirling mountain mist and fireflies above the Deccan.", sky: ["#080c1a", "#14203b", "#263b5e"] },
-  { p: 0.42, meta: "03 / 05 · 04:05 IST · DUDHSAGAR", head: "Four Arches\nOver White Water", sub: "Monsoon cascades thunder past the railway viaduct in pre-dawn mist and rain.", sky: ["#101830", "#252f59", "#464573"] },
-  { p: 0.66, meta: "04 / 05 · 05:40 IST · KONKAN COAST", head: "Laterite Cliffs\n& Salt Air", sub: "Indigo melts into saffron as lighthouse beams sweep across coconut groves.", sky: ["#1e2952", "#7c3aed", "#f97316"] },
-  { p: 0.85, meta: "05 / 05 · 06:28 IST · CHAPORA DAWN", head: "580 KM\nGolden Arrival", sub: "First sunlight hits the Goan shore. Fishing boats drift into calm morning swells.", sky: ["#1d4ed8", "#fb923c", "#fde047"] },
-];
-
+const canvas = document.getElementById("stage");
+const ctx = canvas.getContext("2d");
 const kMeta = document.getElementById("kMeta");
 const kHead = document.getElementById("kHead");
 const kSub = document.getElementById("kSub");
@@ -196,29 +64,13 @@ const playBtn = document.getElementById("playBtn");
 const soundBtn = document.getElementById("soundBtn");
 const rail = document.getElementById("rail");
 
-const skyTop = document.getElementById("skyTop");
-const skyMid = document.getElementById("skyMid");
-const skyBot = document.getElementById("skyBot");
-const celestial = document.getElementById("celestial");
-const chMumbai = document.getElementById("chMumbai");
-const chGhats = document.getElementById("chGhats");
-const chCoast = document.getElementById("chCoast");
-const ridgeFar = document.getElementById("ridgeFar");
-const ridgeMid = document.getElementById("ridgeMid");
-const dudhsagar = document.getElementById("dudhsagar");
-const viaduct = document.getElementById("viaduct");
-const train = document.getElementById("train");
-const forePalms = document.getElementById("forePalms");
-
-const fx = document.getElementById("fx");
-const fctx = fx.getContext("2d");
-let W = 0, H = 0, DPR = 1;
 const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W = 0, H = 0, DPR = 1;
 function resize() {
   W = window.innerWidth; H = window.innerHeight;
   DPR = Math.min(window.devicePixelRatio || 1, 2);
-  fx.width = Math.round(W * DPR); fx.height = Math.round(H * DPR);
-  fctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 }
 window.addEventListener("resize", resize);
 resize();
@@ -226,6 +78,23 @@ resize();
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
 const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+function hexRgb(h) {
+  const n = parseInt(h.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function mixCol(a, b, t) {
+  const A = hexRgb(a), B = hexRgb(b);
+  return `rgb(${Math.round(lerp(A[0], B[0], t))},${Math.round(lerp(A[1], B[1], t))},${Math.round(lerp(A[2], B[2], t))})`;
+}
+
+const CHAPTERS = [
+  { p: 0.00, meta: "01 / 05 · 22:45 IST · MARINE DRIVE", head: "Midnight\nDeparture", sub: "Queen’s Necklace lights curve along the Arabian Sea as the Konkan Express clears the city.", sky: ["#050814", "#0f1c3a", "#1e3a5f"] },
+  { p: 0.20, meta: "02 / 05 · 01:20 IST · BHOR GHAT", head: "Sahyadri\nSwitchbacks", sub: "Climbing stone viaducts through swirling mountain mist and fireflies above the Deccan.", sky: ["#070b18", "#132240", "#274166"] },
+  { p: 0.42, meta: "03 / 05 · 04:05 IST · DUDHSAGAR", head: "Four Arches\nOver White Water", sub: "Monsoon cascades thunder past the railway bridge in pre-dawn mist and rain.", sky: ["#0f172a", "#263159", "#474b7a"] },
+  { p: 0.66, meta: "04 / 05 · 05:40 IST · KONKAN COAST", head: "Laterite Cliffs\n& Salt Air", sub: "Indigo melts into saffron as lighthouse beams sweep across coconut groves.", sky: ["#1e2952", "#7c3aed", "#f97316"] },
+  { p: 0.85, meta: "05 / 05 · 06:28 IST · CHAPORA DAWN", head: "580 KM\nGolden Arrival", sub: "First sunlight hits the Goan shore. Fishing boats drift into calm morning swells.", sky: ["#1d4ed8", "#fb923c", "#fde047"] },
+];
 
 function mulberry(seed) {
   return () => {
@@ -236,9 +105,12 @@ function mulberry(seed) {
   };
 }
 const rnd = mulberry(20261224);
-const STARS = Array.from({ length: 90 }, () => ({ x: rnd(), y: rnd() * 0.58, r: 0.7 + rnd() * 1.3, tw: rnd() * 6.28 }));
-const FIREFLIES = Array.from({ length: 40 }, () => ({ x: rnd(), y: 0.45 + rnd() * 0.45, ph: rnd() * 6.28, sp: 0.5 + rnd() }));
-const RAIN = Array.from({ length: 110 }, () => ({ x: rnd(), y: rnd(), l: 12 + rnd() * 18, sp: 0.8 + rnd() * 0.7 }));
+const STARS = Array.from({ length: 120 }, () => ({ x: rnd(), y: rnd() * 0.62, r: 0.7 + rnd() * 1.4, tw: rnd() * 6.28 }));
+const FIREFLIES = Array.from({ length: 44 }, () => ({ x: rnd(), y: 0.42 + rnd() * 0.46, ph: rnd() * 6.28, sp: 0.5 + rnd() }));
+const RAIN = Array.from({ length: 120 }, () => ({ x: rnd(), y: rnd(), l: 12 + rnd() * 20, sp: 0.8 + rnd() * 0.8 }));
+const BUILDINGS = Array.from({ length: 22 }, (_, i) => ({
+  x: i / 21, w: 0.045 + rnd() * 0.04, h: 0.14 + rnd() * 0.22, wins: Math.floor(2 + rnd() * 5)
+}));
 
 const dots = CHAPTERS.map((ch) => {
   const b = document.createElement("button");
@@ -319,83 +191,258 @@ window.addEventListener("keydown", (e) => {
   else if (e.key === "m" || e.key === "M") setSound(!soundOn);
 });
 
+function drawPalm(x, baseY, scale, sway) {
+  ctx.save();
+  ctx.translate(x, baseY);
+  ctx.fillStyle = "#04070f";
+  ctx.beginPath();
+  ctx.moveTo(-4 * scale, 0);
+  ctx.quadraticCurveTo(6 * scale + sway * 8, -55 * scale, 12 * scale + sway * 16, -110 * scale);
+  ctx.lineTo(18 * scale + sway * 16, -110 * scale);
+  ctx.quadraticCurveTo(10 * scale + sway * 8, -55 * scale, 4 * scale, 0);
+  ctx.closePath();
+  ctx.fill();
+  const tx = 15 * scale + sway * 16, ty = -110 * scale;
+  for (let a = -2.3; a <= 0.8; a += 0.62) {
+    ctx.beginPath();
+    ctx.moveTo(tx, ty);
+    ctx.quadraticCurveTo(tx + Math.cos(a) * 34 * scale, ty + Math.sin(a) * 26 * scale - 10 * scale, tx + Math.cos(a) * 56 * scale, ty + Math.sin(a) * 36 * scale + 12 * scale);
+    ctx.quadraticCurveTo(tx + Math.cos(a) * 28 * scale, ty + Math.sin(a) * 18 * scale, tx, ty);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 let pSmooth = 0, lastIdx = -1;
-function tick(now) {
+function draw(now) {
   const t = now * 0.001;
   const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
   const pTarget = clamp((window.scrollY || 0) / maxS, 0, 1);
   pSmooth = reduced ? pTarget : lerp(pSmooth, pTarget, 0.1);
   const p = pSmooth;
 
-  // Chapter weights
-  const wMumbai = 1 - sstep(0.16, 0.30, p);
-  const wGhats = sstep(0.14, 0.28, p) * (1 - sstep(0.62, 0.76, p));
-  const wFalls = sstep(0.36, 0.46, p) * (1 - sstep(0.60, 0.70, p));
-  const wCoast = sstep(0.58, 0.72, p);
+  // Smoothly interpolate sky colors across chapters
+  let ci = 0;
+  for (let i = CHAPTERS.length - 1; i >= 0; i--) { if (p >= CHAPTERS[i].p) { ci = i; break; } }
+  const cA = CHAPTERS[ci];
+  const cB = CHAPTERS[Math.min(ci + 1, CHAPTERS.length - 1)];
+  const span = Math.max(0.01, (cB.p - cA.p) || 0.15);
+  const ct = ci === CHAPTERS.length - 1 ? 0 : clamp((p - cA.p) / span, 0, 1);
 
-  chMumbai.setAttribute("opacity", wMumbai.toFixed(3));
-  chMumbai.setAttribute("transform", `translate(${(-p * 320).toFixed(1)}, 0)`);
-  chGhats.setAttribute("opacity", wGhats.toFixed(3));
-  dudhsagar.setAttribute("opacity", wFalls.toFixed(3));
-  chCoast.setAttribute("opacity", wCoast.toFixed(3));
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, mixCol(cA.sky[0], cB.sky[0], ct));
+  sky.addColorStop(0.55, mixCol(cA.sky[1], cB.sky[1], ct));
+  sky.addColorStop(1, mixCol(cA.sky[2], cB.sky[2], ct));
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
 
-  ridgeFar.setAttribute("transform", `translate(${(-p * 240).toFixed(1)}, 0)`);
-  ridgeMid.setAttribute("transform", `translate(${(-p * 460).toFixed(1)}, 0)`);
-  viaduct.setAttribute("transform", `translate(${(-p * 420).toFixed(1)}, 0)`);
-  train.setAttribute("transform", `translate(${((p * 1100) % 1200).toFixed(1)}, 0)`);
-  forePalms.setAttribute("transform", `translate(${(-p * 620).toFixed(1)}, 0)`);
-  forePalms.setAttribute("opacity", clamp(0.25 + wCoast * 0.75, 0, 1).toFixed(3));
-  kHead.style.transform = `translate3d(${(-p * 24).toFixed(1)}px, 0, 0)`;
-
-  let idx = 0;
-  for (let i = CHAPTERS.length - 1; i >= 0; i--) { if (p >= CHAPTERS[i].p) { idx = i; break; } }
-  const ch = CHAPTERS[idx];
-  skyTop.setAttribute("stop-color", ch.sky[0]);
-  skyMid.setAttribute("stop-color", ch.sky[1]);
-  skyBot.setAttribute("stop-color", ch.sky[2]);
-  celestial.setAttribute("transform", `translate(0, ${lerp(240, -170, p).toFixed(1)})`);
-  celestial.setAttribute("opacity", String(lerp(0.05, 1.0, sstep(0.45, 0.95, p))));
-
-  if (idx !== lastIdx) {
-    kMeta.textContent = ch.meta;
-    kHead.innerHTML = ch.head.replace("\n", "<br>");
-    kSub.textContent = ch.sub;
-    dots.forEach((d, i) => d.classList.toggle("is-now", i === idx));
-    lastIdx = idx;
-  }
-
-  // Canvas FX overlay: Stars, Fireflies (Ghats), Monsoon Rain (Dudhsagar), Sunbeams (Dawn)
-  fctx.clearRect(0, 0, W, H);
+  // Stars (Ch 1–3)
   const starA = 1 - sstep(0.55, 0.80, p);
   if (starA > 0.02) {
-    fctx.fillStyle = "#f8fafc";
+    ctx.fillStyle = "#f8fafc";
     for (let i = 0; i < STARS.length; i++) {
       const s = STARS[i];
-      fctx.globalAlpha = starA * (0.45 + 0.55 * Math.sin(t * 2 + s.tw));
-      fctx.beginPath(); fctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2); fctx.fill();
+      ctx.globalAlpha = starA * (0.45 + 0.55 * Math.sin(t * 2 + s.tw));
+      ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Rising Dawn Sun (Ch 4–5)
+  const sunA = sstep(0.50, 0.92, p);
+  const horizonY = H * 0.72;
+  if (sunA > 0.02) {
+    const sunX = W * 0.72, sunY = lerp(horizonY + 90, H * 0.42, sstep(0.52, 0.98, p));
+    const sg = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, Math.min(W, H) * 0.42);
+    sg.addColorStop(0, `rgba(254, 240, 138, ${sunA})`);
+    sg.addColorStop(0.32, `rgba(249, 115, 22, ${sunA * 0.55})`);
+    sg.addColorStop(1, "rgba(249, 115, 22, 0)");
+    ctx.fillStyle = sg;
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = sunA;
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath(); ctx.arc(sunX, sunY, Math.min(W, H) * 0.065, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  // CH 1: Mumbai Skyline & Queen's Necklace
+  const wMumbai = 1 - sstep(0.15, 0.28, p);
+  if (wMumbai > 0.02) {
+    ctx.save();
+    ctx.globalAlpha = wMumbai;
+    const shift = -p * W * 0.6;
+    for (let i = 0; i < BUILDINGS.length; i++) {
+      const b = BUILDINGS[i];
+      const bx = b.x * W + shift * 0.5, bw = b.w * W, bh = b.h * H, by = horizonY - bh;
+      ctx.fillStyle = "#080c19";
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.fillStyle = "rgba(251, 191, 36, 0.55)";
+      for (let wy = by + 12; wy < horizonY - 18; wy += 18) {
+        for (let wx = bx + 6; wx < bx + bw - 8; wx += 10) {
+          if (((wx + wy) % 3) !== 0) ctx.fillRect(wx, wy, 4, 6);
+        }
+      }
+    }
+    // Queen's Necklace glowing arc along Marine Drive
+    for (let k = 0; k < 22; k++) {
+      const lx = (k / 21) * W * 0.92 + W * 0.04;
+      const ly = horizonY + 8 + Math.sin((k / 21) * Math.PI) * 18;
+      ctx.fillStyle = "rgba(253, 224, 71, 0.28)";
+      ctx.beginPath(); ctx.arc(lx, ly, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath(); ctx.arc(lx, ly, 2.5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // CH 2 & 3: Sahyadri Mountain Ridges + Dudhsagar Animated Waterfall
+  const wGhats = sstep(0.14, 0.26, p) * (1 - sstep(0.65, 0.78, p));
+  const wFalls = sstep(0.36, 0.45, p) * (1 - sstep(0.60, 0.70, p));
+  if (wGhats > 0.02) {
+    ctx.save();
+    ctx.globalAlpha = wGhats;
+    // Far ridge
+    ctx.fillStyle = "#111b36";
+    ctx.beginPath(); ctx.moveTo(0, horizonY);
+    for (let x = 0; x <= W + 40; x += 40) {
+      const y = horizonY - H * 0.24 - Math.sin(x * 0.008 + p * 4) * H * 0.08 - Math.cos(x * 0.017) * H * 0.04;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, horizonY); ctx.closePath(); ctx.fill();
+
+    // Mid ridge
+    ctx.fillStyle = "#0a1022";
+    ctx.beginPath(); ctx.moveTo(0, horizonY);
+    for (let x = 0; x <= W + 40; x += 32) {
+      const y = horizonY - H * 0.14 - Math.cos(x * 0.011 + p * 7) * H * 0.07;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, horizonY); ctx.closePath(); ctx.fill();
+
+    // Dudhsagar multi-stream animated waterfall
+    if (wFalls > 0.02) {
+      ctx.globalAlpha = wFalls;
+      const fx = W * 0.56, fw = Math.max(36, W * 0.08), fyTop = horizonY - H * 0.27;
+      for (let s = 0; s < 5; s++) {
+        const sx = fx + (s - 2) * (fw * 0.24);
+        const sw = 4 + (s % 2) * 4;
+        const grad = ctx.createLinearGradient(sx, fyTop, sx, horizonY + 12);
+        grad.addColorStop(0, "rgba(224,242,254,0.85)");
+        grad.addColorStop(0.6, "rgba(186,230,253,0.65)");
+        grad.addColorStop(1, "rgba(224,242,254,0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(sx + Math.sin(t * 6 + s) * 1.5, fyTop, sw, horizonY - fyTop + 12);
+      }
+      // Rising mist plume
+      const mg = ctx.createRadialGradient(fx, horizonY, 6, fx, horizonY, fw * 1.6);
+      mg.addColorStop(0, "rgba(224,242,254,0.45)");
+      mg.addColorStop(1, "rgba(224,242,254,0)");
+      ctx.fillStyle = mg;
+      ctx.beginPath(); ctx.arc(fx, horizonY, fw * 1.6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Arabian Sea / Water Horizon
+  ctx.fillStyle = mixCol("#061124", "#0c3559", sunA);
+  ctx.fillRect(0, horizonY, W, H - horizonY);
+  if (sunA > 0.05) {
+    // Golden sun shimmer on water
+    ctx.fillStyle = `rgba(253, 224, 71, ${sunA * 0.28})`;
+    for (let i = 0; i < 8; i++) {
+      const wy = horizonY + 10 + i * 16;
+      const ww = (60 + i * 18) * (0.7 + 0.3 * Math.sin(t * 2 + i));
+      ctx.fillRect(W * 0.72 - ww * 0.5, wy, ww, 3);
     }
   }
+
+  // CH 4 & 5: Lighthouse Beam & Fishing Boat
+  const wCoast = sstep(0.60, 0.74, p);
+  if (wCoast > 0.02) {
+    ctx.save();
+    ctx.globalAlpha = wCoast;
+    // Lighthouse on left cliff
+    const lx = W * 0.14, ly = horizonY;
+    ctx.fillStyle = "#111827";
+    ctx.beginPath(); ctx.moveTo(lx - 10, ly); ctx.lineTo(lx - 5, ly - 64); ctx.lineTo(lx + 5, ly - 64); ctx.lineTo(lx + 10, ly); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#fef08a";
+    ctx.beginPath(); ctx.arc(lx, ly - 67, 4, 0, Math.PI * 2); ctx.fill();
+    // Sweeping beam
+    const ang = Math.sin(t * 0.9) * 0.18;
+    const bg = ctx.createLinearGradient(lx, ly - 67, lx + W * 0.45, ly - 67);
+    bg.addColorStop(0, "rgba(254,240,138,0.45)");
+    bg.addColorStop(1, "rgba(254,240,138,0)");
+    ctx.fillStyle = bg;
+    ctx.beginPath(); ctx.moveTo(lx, ly - 67);
+    ctx.lineTo(lx + W * 0.45, ly - 67 + Math.tan(ang - 0.12) * W * 0.45);
+    ctx.lineTo(lx + W * 0.45, ly - 67 + Math.tan(ang + 0.12) * W * 0.45);
+    ctx.closePath(); ctx.fill();
+
+    // Fishing boat drifting on water
+    const bx = W * 0.72 - ((t * 14) % (W * 0.35)), by = horizonY + 34 + Math.sin(t * 1.6) * 2.5;
+    ctx.fillStyle = "#070b14";
+    ctx.beginPath(); ctx.moveTo(bx - 22, by); ctx.quadraticCurveTo(bx, by + 11, bx + 22, by); ctx.lineTo(bx + 16, by - 5); ctx.lineTo(bx - 16, by - 5); ctx.closePath(); ctx.fill();
+    ctx.fillRect(bx - 1, by - 26, 2, 22);
+    ctx.beginPath(); ctx.moveTo(bx + 1, by - 25); ctx.lineTo(bx + 18, by - 8); ctx.lineTo(bx + 1, by - 8); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  // Railway Viaduct & Moving Konkan Express
+  const trackY = horizonY - 12;
+  ctx.fillStyle = "#090d16";
+  ctx.fillRect(0, trackY, W, 9);
+  const archSp = 96, archOff = -((p * 900) % archSp);
+  for (let ax = archOff; ax < W + archSp; ax += archSp) {
+    ctx.fillRect(ax, trackY + 9, 16, H - trackY);
+  }
+  // Train coaches + warm headlight cone
+  const trainW = Math.min(260, W * 0.52);
+  const trainX = lerp(-trainW * 0.2, W * 0.45, (p * 3.2) % 1);
+  const hg = ctx.createLinearGradient(trainX + trainW, trackY - 8, trainX + trainW + 180, trackY - 8);
+  hg.addColorStop(0, "rgba(254, 240, 138, 0.5)");
+  hg.addColorStop(1, "rgba(254, 240, 138, 0)");
+  ctx.fillStyle = hg;
+  ctx.beginPath(); ctx.moveTo(trainX + trainW, trackY - 8); ctx.lineTo(trainX + trainW + 180, trackY - 36); ctx.lineTo(trainX + trainW + 180, trackY + 14); ctx.closePath(); ctx.fill();
+
+  ctx.fillStyle = "#09090b";
+  ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 1.2;
+  ctx.fillRect(trainX, trackY - 16, trainW, 15);
+  ctx.strokeRect(trainX, trackY - 16, trainW, 15);
+  ctx.fillStyle = "#fde047";
+  for (let wx = trainX + 12; wx < trainX + trainW - 18; wx += 22) {
+    ctx.fillRect(wx, trackY - 12, 12, 6);
+  }
+
+  // Foreground Palms (Ch 4–5)
+  if (wCoast > 0.05) {
+    ctx.globalAlpha = wCoast;
+    const sway = Math.sin(t * 1.3) * 0.35;
+    drawPalm(W * 0.06, H, Math.min(W, H) / 480, sway);
+    drawPalm(W * 0.90, H, Math.min(W, H) / 450, -sway);
+    ctx.globalAlpha = 1;
+  }
+
+  // Fireflies (Bhor Ghat) & Monsoon Rain (Dudhsagar)
   const fireA = sstep(0.18, 0.28, p) * (1 - sstep(0.42, 0.55, p));
   if (fireA > 0.02) {
-    fctx.fillStyle = "#fde047";
+    ctx.fillStyle = "#fde047";
     for (let i = 0; i < FIREFLIES.length; i++) {
       const f = FIREFLIES[i];
-      const fx2 = ((f.x + Math.sin(t * f.sp + f.ph) * 0.03) % 1) * W;
-      const fy2 = (f.y + Math.cos(t * 0.8 + f.ph) * 0.02) * H;
-      fctx.globalAlpha = fireA * (0.3 + 0.7 * Math.abs(Math.sin(t * 2.5 + f.ph)));
-      fctx.beginPath(); fctx.arc(fx2, fy2, 2.1, 0, Math.PI * 2); fctx.fill();
+      ctx.globalAlpha = fireA * (0.3 + 0.7 * Math.abs(Math.sin(t * 2.5 + f.ph)));
+      ctx.beginPath(); ctx.arc(((f.x + Math.sin(t * f.sp + f.ph) * 0.03) % 1) * W, (f.y + Math.cos(t * 0.8 + f.ph) * 0.02) * H, 2.2, 0, Math.PI * 2); ctx.fill();
     }
+    ctx.globalAlpha = 1;
   }
   if (wFalls > 0.04) {
-    fctx.strokeStyle = "#e0f2fe"; fctx.lineWidth = 1.4; fctx.globalAlpha = wFalls * 0.55;
+    ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = 1.4; ctx.globalAlpha = wFalls * 0.55;
     for (let i = 0; i < RAIN.length; i++) {
       const r = RAIN[i];
       const rx = ((r.x * W - t * 140 * r.sp) % W + W) % W;
       const ry = ((r.y * H + t * 520 * r.sp) % H + H) % H;
-      fctx.beginPath(); fctx.moveTo(rx, ry); fctx.lineTo(rx - 4, ry + r.l); fctx.stroke();
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + r.l); ctx.stroke();
     }
+    ctx.globalAlpha = 1;
   }
-  fctx.globalAlpha = 1;
 
   // Audio updates
   if (soundOn && actx && rushFilter && rushGain) {
@@ -407,15 +454,24 @@ function tick(now) {
     }
   }
 
+  // Chapter & HUD updates (no negative X transform clipping!)
+  if (ci !== lastIdx) {
+    kMeta.textContent = cA.meta;
+    kHead.innerHTML = cA.head.replace("\n", "<br>");
+    kSub.textContent = cA.sub;
+    dots.forEach((d, i) => d.classList.toggle("is-now", i === ci));
+    lastIdx = ci;
+  }
+
   const minsTotal = Math.round(22 * 60 + 45 + p * 463) % (24 * 60);
   const hh = String(Math.floor(minsTotal / 60)).padStart(2, "0");
   const mm = String(minsTotal % 60).padStart(2, "0");
   hudClock.textContent = `${hh}:${mm} IST · ${Math.round(p * 580)} km`;
   scrollCue.style.opacity = p > 0.02 ? "0" : "";
 
-  if (!document.hidden) requestAnimationFrame(tick);
+  if (!document.hidden) requestAnimationFrame(draw);
 }
-requestAnimationFrame(tick);
+requestAnimationFrame(draw);
 </script>
 </body>
 </html>
