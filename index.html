@@ -355,10 +355,10 @@ function streak(pp,t){
 function nearField(pp,night,dawn){
   ctx.save();
   if(dawn>0.05){
-    ctx.globalAlpha=0.085*dawn;
+    ctx.globalAlpha=0.17*dawn;
     for(let i=0;i<26;i++){
       const y=H*(0.838+i*0.0058), x0=-60+((i*71)%120), w=W*(0.55+((i*29)%45)/100);
-      ctx.fillStyle=i%2?'rgba(224,222,206,1)':'rgba(20,26,22,1)';
+      ctx.fillStyle=i%2?'rgba(198,202,172,1)':'rgba(14,20,17,1)';
       ctx.fillRect(x0,y,w,H*0.0026);
     }
     ctx.globalAlpha=1;
@@ -402,7 +402,8 @@ function frame(now){
   ridge(H1,pp*300+t*0.004,H*0.668,H*0.185,rgb(mix(sk.bot,[12,16,24],0.66)));
   ridge(H2,pp*520+t*0.007,H*0.748,H*0.115,rgb(mix(sk.bot,[8,11,17],0.84)));
   ridge(G1,pp*700,H*0.800,H*0.010,'#05070b');
-  ctx.fillStyle='#05070b';ctx.fillRect(0,H*0.800,W,H*0.20);
+  const gcol=mix([5,7,11],[28,36,31],Math.min(1,dawn*1.15));
+  ctx.fillStyle=rgb(gcol);ctx.fillRect(0,H*0.800,W,H*0.20);
   for(const e of EVENTS){
     const sx=W*0.5+(e.at-pp)*9000;
     if(sx<-620||sx>W+620)continue;
