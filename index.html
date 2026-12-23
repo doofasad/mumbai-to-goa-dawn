@@ -307,6 +307,16 @@ function drawScene(t, dp){
     ctx.fillStyle=sg; ctx.fillRect(0,0,W,H);
   }
 
+  // Soft drifting sky clouds
+  for(var ci=0;ci<5;ci++){
+    var cx2=((ci*0.24 - travel*0.000018)%1.3+1.3)%1.3 - 0.15;
+    var cy2=H*(0.14+ci*0.065);
+    ctx.fillStyle=mix([18,26,46],[255,204,158],dawn);
+    ctx.globalAlpha=0.08+dawn*0.14;
+    ctx.beginPath(); ctx.ellipse(cx2*W,cy2,W*(0.14+ci*0.03),H*0.025,0,0,6.283); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+
   ridge(horizon-H*0.02, H*0.075, 26, travel*0.06, 3.1, mix([9,14,25],[92,102,116],dawn), 0.92);
   ridge(horizon+H*0.03, H*0.055, 22, travel*0.12, 7.7, mix([6,10,18],[70,80,94],dawn), 0.95);
 
@@ -345,33 +355,46 @@ function drawScene(t, dp){
 
   ridge(horizon+H*0.06, H*0.045, 18, travel*0.2, 11.3, mix([4,7,13],[40,46,54],dawn), 1);
 
-  if(night>0.02){
-    var rv=ctx.createLinearGradient(0,horizon+H*0.10,0,horizon+H*0.17);
-    rv.addColorStop(0,"rgba(150,178,206,"+(0.10*night)+")");
-    rv.addColorStop(1,"rgba(120,150,180,0)");
-    ctx.fillStyle=rv; ctx.fillRect(0,horizon+H*0.10,W,H*0.07);
+  var rvY=horizon+H*0.10, rvH=H*0.085;
+  var rv=ctx.createLinearGradient(0,rvY,0,rvY+rvH);
+  rv.addColorStop(0,mix([10,18,34],[64,96,122],dawn));
+  rv.addColorStop(1,mix([4,8,16],[28,46,64],dawn));
+  ctx.globalAlpha=0.55; ctx.fillStyle=rv; ctx.fillRect(0,rvY,W,rvH); ctx.globalAlpha=1;
+  for(var sh=0;sh<10;sh++){
+    var sxw=W*(0.58+Math.sin(tt*1.3+sh)*0.08), syw=rvY+6+sh*(rvH*0.085);
+    ctx.fillStyle=dawn>0.35?"rgba(255,214,148,"+(0.22*dawn)+")":"rgba(210,228,248,"+(0.16*night)+")";
+    ctx.fillRect(sxw-(16+sh*5),syw,32+sh*10,1.6);
   }
 
   var P=Math.max(W*1.9,1600);
-  var baseOff=(travel*0.2)%P;
+  var baseOff=(travel*0.35)%P;
   for(var vi=-1;vi<3;vi++){
     var vx0=vi*P-baseOff;
     if(vx0>W+200||vx0<-P) continue;
-    var deckY=horizon+H*0.035, span=P*0.34, arches=7, aw=span/arches;
-    ctx.strokeStyle=mix([6,9,15],[52,58,66],dawn*0.8);
-    ctx.lineWidth=Math.max(2,W*0.0022);
-    ctx.beginPath(); ctx.moveTo(vx0,deckY); ctx.lineTo(vx0+span,deckY); ctx.stroke();
-    ctx.lineWidth=Math.max(1.4,W*0.0016);
+    var deckY=horizon+H*0.035, span=P*0.36, arches=7, aw=span/arches, pierH=aw*0.95;
+    var brCol=mix([7,10,16],[44,50,58],dawn*0.85);
+    ctx.fillStyle=brCol;
+    ctx.fillRect(vx0,deckY-4,span,8);
     for(var a2=0;a2<arches;a2++){
       var ax=vx0+aw*a2;
+      ctx.fillRect(ax,deckY+4,Math.max(5,aw*0.16),pierH);
       ctx.beginPath();
-      ctx.moveTo(ax,deckY);
-      ctx.quadraticCurveTo(ax+aw*0.5,deckY+aw*0.95,ax+aw,deckY);
-      ctx.stroke();
+      ctx.moveTo(ax,deckY+4);
+      ctx.lineTo(ax+aw,deckY+4);
+      ctx.lineTo(ax+aw,deckY+aw*0.42);
+      ctx.quadraticCurveTo(ax+aw*0.5,deckY+6,ax,deckY+aw*0.42);
+      ctx.closePath();
+      ctx.fill();
     }
-    for(var pi=0;pi<=arches;pi+=2){
-      var pxx=vx0+aw*pi;
-      ctx.beginPath(); ctx.moveTo(pxx,deckY); ctx.lineTo(pxx,deckY+aw*0.95); ctx.stroke();
+    ctx.fillRect(vx0+span-6,deckY+4,6,pierH);
+  }
+
+  if(dawn>0.25){
+    ctx.strokeStyle="rgba(20,24,32,"+(0.55*dawn)+")"; ctx.lineWidth=1.4;
+    for(var bi=0;bi<6;bi++){
+      var bx2=((0.22+bi*0.06-travel*0.00004)%1.2+1.2)%1.2*W;
+      var by2=H*(0.24+Math.sin(bi*1.9)*0.06)+Math.sin(tt*3+bi)*3;
+      ctx.beginPath(); ctx.moveTo(bx2-6,by2+2); ctx.quadraticCurveTo(bx2-3,by2-2,bx2,by2); ctx.quadraticCurveTo(bx2+3,by2-2,bx2+6,by2+2); ctx.stroke();
     }
   }
 
@@ -388,14 +411,40 @@ function drawScene(t, dp){
     }
   }
 
+  // Fireflies in the ghats
+  if(night>0.15&&p>0.08&&p<0.68){
+    for(var ff=0;ff<18;ff++){
+      var ffx=((ff*0.067 - travel*0.0005)%1+1)%1*W;
+      var ffy=H*(0.62+((ff*17)%22)*0.011)+Math.sin(tt*2+ff)*6;
+      ctx.fillStyle="rgba(253,224,71,"+(night*(0.25+0.65*Math.abs(Math.sin(tt*3.2+ff))))+")";
+      ctx.beginPath(); ctx.arc(ffx,ffy,1.6,0,6.283); ctx.fill();
+    }
+  }
+
+  // Trackside green/amber railway signals whipping past
+  var sigSp=Math.max(520,W*0.95);
+  var sigX=sigSp-((travel*5.8)%sigSp);
+  var sigY=H*0.815;
+  ctx.fillStyle=mix([14,18,24],[52,54,58],dawn*0.8);
+  ctx.fillRect(sigX-2,sigY-36,4,H*0.12);
+  ctx.fillStyle="#090b10"; ctx.fillRect(sigX-5,sigY-42,10,18);
+  ctx.fillStyle=(Math.floor((travel*5.8)/sigSp)%3===0)?"#fbbf24":"#22c55e";
+  ctx.beginPath(); ctx.arc(sigX,sigY-35,2.6,0,6.283); ctx.fill();
+
   var embY=H*0.885;
-  ctx.fillStyle=mix([3,5,9],[22,26,28],dawn*0.85);
+  ctx.fillStyle=mix([5,7,12],[26,28,30],dawn*0.85);
   ctx.beginPath(); ctx.moveTo(0,H); ctx.lineTo(0,embY);
-  for(var x4=0;x4<=W;x4+=26){ ctx.lineTo(x4, embY+Math.sin((x4+travel*1.1)*0.011)*2.4); }
+  for(var x4=0;x4<=W;x4+=26){ ctx.lineTo(x4, embY+Math.sin((x4+travel*5.5)*0.011)*2.4); }
   ctx.lineTo(W,H); ctx.closePath(); ctx.fill();
 
+  // Steel rail glint + rushing sleepers
+  ctx.fillStyle=mix([18,22,28],[74,72,68],dawn*0.8);
+  ctx.fillRect(0,embY+6,W,2.5);
+  var slSp=28, slOff=slSp-((travel*7.2)%slSp);
+  for(var sl=slOff;sl<W+slSp;sl+=slSp){ ctx.fillRect(sl,embY+8,10,4); }
+
   var gap=Math.max(150,W*0.155);
-  var off=(travel*1.15)%gap;
+  var off=(gap-((travel*5.8)%gap))%gap;
   var poleCol=mix([9,12,17],[42,44,46],dawn*0.75);
   var topY=H*0.30;
   ctx.strokeStyle=poleCol; ctx.lineCap="butt";
@@ -426,16 +475,21 @@ function drawScene(t, dp){
   if(dark>0.01){
     ctx.fillStyle="rgba(2,3,5,"+(0.95*dark)+")";
     ctx.fillRect(0,0,W,H);
+    var ribSp=Math.max(120,W*0.16), ribOff=ribSp-((travel*6.2)%ribSp);
+    ctx.strokeStyle="rgba(255,196,132,"+(0.09*dark)+")";
+    ctx.lineWidth=3;
+    for(var rb=ribOff;rb<W+ribSp;rb+=ribSp){
+      ctx.beginPath(); ctx.moveTo(rb,H); ctx.lineTo(rb,H*0.18); ctx.stroke();
+      ctx.fillStyle="rgba(255,204,132,"+(0.38*dark)+")";
+      ctx.beginPath(); ctx.arc(rb,H*0.21,3,0,6.283); ctx.fill();
+    }
     var ig=ctx.createLinearGradient(0,H*0.1,0,H*0.9);
     ig.addColorStop(0,"rgba(255,196,132,"+(0.02*dark)+")");
     ig.addColorStop(0.5,"rgba(255,196,132,"+(0.09*dark)+")");
     ig.addColorStop(1,"rgba(255,196,132,0)");
     ctx.fillStyle=ig; ctx.fillRect(0,H*0.1,W,H*0.8);
-    ctx.strokeStyle="rgba(255,206,150,"+(0.05*dark)+")"; ctx.lineWidth=1;
+    ctx.strokeStyle="rgba(255,206,150,"+(0.06*dark)+")"; ctx.lineWidth=1;
     ctx.strokeRect(W*0.18,H*0.20,W*0.64,H*0.46);
-    var lp=((travel*1.6)%Math.max(110,W*0.12))/Math.max(110,W*0.12);
-    ctx.fillStyle="rgba(255,214,150,"+(0.4*dark*(1-lp))+")";
-    ctx.beginPath(); ctx.arc(W*(0.08+0.84*lp),H*0.235,Math.max(3,W*0.005),0,6.283); ctx.fill();
   }
 }
 
