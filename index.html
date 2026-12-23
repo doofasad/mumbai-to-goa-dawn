@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mumbai to Goa by Dawn — 580 km</title>
+<link rel="icon" href="data:,">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#080c17;color:#fafaf9;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  #spacer{height:1200vh}
+  #viewport{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;touch-action:pan-y;transition:background .6s linear}
+  svg#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .top-bar{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:18px;right:18px;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none;flex-wrap:wrap}
+  .chip{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;padding:7px 13px;border-radius:999px;background:rgba(9,13,26,.58);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);color:rgba(250,250,249,.88);font-variant-numeric:tabular-nums}
+  .kinetic-wrap{position:fixed;left:clamp(18px,6vw,72px);right:clamp(44px,8vw,96px);top:clamp(74px,13vh,120px);z-index:9;pointer-events:none}
+  .k-meta{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#fbbf24;margin-bottom:10px;font-weight:700}
+  .k-head{margin:0;font-size:clamp(36px,8vw,104px);font-weight:900;letter-spacing:-.04em;line-height:.94;text-transform:uppercase;will-change:transform}
+  .k-sub{margin:14px 0 0;font-size:clamp(14px,1.7vw,18px);line-height:1.45;color:rgba(250,250,249,.82);max-width:44ch}
+  .controls{position:fixed;left:clamp(18px,6vw,72px);bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:12;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pill{height:38px;padding:0 15px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(9,13,26,.72);color:#fafaf9;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;letter-spacing:.14em;font-weight:700;cursor:pointer;backdrop-filter:blur(8px);transition:background .2s ease,transform .15s ease}
+  .pill:active{transform:scale(.96)}
+  .pill[aria-pressed="true"]{background:#fbbf24;border-color:#fbbf24;color:#09090b}
+  .scroll-cue{position:fixed;right:clamp(18px,5vw,56px);bottom:calc(28px + env(safe-area-inset-bottom,0px));z-index:10;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(250,250,249,.8);pointer-events:none;transition:opacity .4s ease;animation:mgPulse 2.2s ease-in-out infinite}
+  @keyframes mgPulse{0%,100%{opacity:.85;transform:translateY(0)}50%{opacity:.35;transform:translateY(4px)}}
+  .rail{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:12;display:flex;flex-direction:column;gap:12px}
+  .rail button{width:10px;height:10px;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);background:rgba(9,13,26,.5);padding:0;cursor:pointer;transition:transform .2s ease,background .2s ease}
+  .rail button.is-now{background:#fbbf24;border-color:#fbbf24;transform:scale(1.35)}
+  @media (max-width:560px){.scroll-cue{display:none}}
+</style>
+</head>
+<body>
+<div id="spacer"></div>
+<div id="viewport">
+  <svg id="scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-label="Mumbai to Goa by Dawn parallax SVG film">
+    <defs>
+      <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop id="skyTop" offset="0%" stop-color="#070b18"/>
+        <stop id="skyMid" offset="55%" stop-color="#13203d"/>
+        <stop id="skyBot" offset="100%" stop-color="#1e3a5f"/>
+      </linearGradient>
+      <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+        <stop offset="40%" stop-color="#f97316" stop-opacity="0.5"/>
+        <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+
+    <!-- Sky -->
+    <rect width="1440" height="900" fill="url(#skyGrad)"/>
+
+    <!-- Dawn Sun / Moon -->
+    <g id="celestial">
+      <circle cx="1060" cy="420" r="240" fill="url(#sunGlow)"/>
+      <circle id="sunDisc" cx="1060" cy="420" r="46" fill="#fde047"/>
+    </g>
+
+    <!-- Layer 1: Far Sahyadri Ridges -->
+    <g id="layerFar">
+      <path d="M-200 900 L-200 540 L120 430 L420 510 L760 380 L1100 490 L1460 390 L1820 500 L2200 420 L2200 900 Z" fill="#111b33" opacity="0.72"/>
+    </g>
+
+    <!-- Layer 2: Mid Ghats + Dudhsagar Gorge -->
+    <g id="layerMid">
+      <path d="M-200 900 L-200 610 L180 510 L520 580 L840 470 L1180 570 L1560 480 L1960 590 L2300 900 Z" fill="#0d1528" opacity="0.88"/>
+      <!-- Waterfall Ribbons -->
+      <g id="falls" opacity="0.85">
+        <rect x="820" y="480" width="16" height="270" rx="8" fill="#e0f2fe" opacity="0.65"/>
+        <rect x="844" y="476" width="10" height="274" rx="5" fill="#bae6fd" opacity="0.5"/>
+        <rect x="862" y="488" width="14" height="262" rx="7" fill="#f0f9ff" opacity="0.6"/>
+        <ellipse cx="848" cy="748" rx="95" ry="20" fill="#e0f2fe" opacity="0.35"/>
+      </g>
+    </g>
+
+    <!-- Layer 3: Viaduct Bridge + Queen's Necklace Bay -->
+    <g id="layerBridge">
+      <rect x="-200" y="690" width="2600" height="16" fill="#18181b"/>
+      <g fill="#09090b">
+        <rect x="80" y="706" width="38" height="194"/><rect x="280" y="706" width="38" height="194"/>
+        <rect x="480" y="706" width="38" height="194"/><rect x="680" y="706" width="38" height="194"/>
+        <rect x="880" y="706" width="38" height="194"/><rect x="1080" y="706" width="38" height="194"/>
+        <rect x="1280" y="706" width="38" height="194"/><rect x="1480" y="706" width="38" height="194"/>
+      </g>
+      <!-- Moving Train Silhouette -->
+      <g id="train">
+        <rect x="240" y="662" width="420" height="26" rx="6" fill="#09090b" stroke="#fbbf24" stroke-width="1.5"/>
+        <rect x="265" y="669" width="28" height="10" rx="2" fill="#fde047" opacity="0.9"/>
+        <rect x="305" y="669" width="28" height="10" rx="2" fill="#fde047" opacity="0.9"/>
+        <rect x="345" y="669" width="28" height="10" rx="2" fill="#fde047" opacity="0.9"/>
+        <rect x="385" y="669" width="28" height="10" rx="2" fill="#fde047" opacity="0.9"/>
+        <rect x="425" y="669" width="28" height="10" rx="2" fill="#fde047" opacity="0.9"/>
+        <rect x="465" y="669" width="28" height="10" rx="2" fill="#fde047" opacity="0.9"/>
+        <rect x="505" y="669" width="28" height="10" rx="2" fill="#fde047" opacity="0.9"/>
+        <rect x="545" y="669" width="28" height="10" rx="2" fill="#fde047" opacity="0.9"/>
+        <circle cx="656" cy="675" r="5" fill="#fef08a"/>
+      </g>
+    </g>
+
+    <!-- Layer 4: Foreground Palms & Ocean Horizon -->
+    <g id="layerSea">
+      <rect x="0" y="755" width="1440" height="145" fill="#0c2d48" opacity="0.88"/>
+      <line x1="0" y1="775" x2="1440" y2="775" stroke="#fbbf24" stroke-width="2" opacity="0.35"/>
+      <line x1="0" y1="805" x2="1440" y2="805" stroke="#38bdf8" stroke-width="1.5" opacity="0.25"/>
+    </g>
+    <g id="layerFore" fill="#060911">
+      <path d="M120 900 Q135 790 155 720 L165 720 Q148 790 140 900 Z"/>
+      <path d="M160 722 Q110 700 85 735 Q125 722 160 722 Z"/>
+      <path d="M160 722 Q205 695 230 730 Q190 718 160 722 Z"/>
+      <path d="M1240 900 Q1225 785 1205 710 L1195 710 Q1212 785 1220 900 Z"/>
+      <path d="M1200 712 Q1150 690 1125 725 Q1165 712 1200 712 Z"/>
+      <path d="M1200 712 Q1250 688 1275 720 Q1235 708 1200 712 Z"/>
+    </g>
+  </svg>
+</div>
+
+<div class="top-bar">
+  <div class="chip">MUMBAI → GOA · KONKAN LINE</div>
+  <div class="chip" id="hudClock">22:45 IST · 0 km</div>
+</div>
+
+<div class="kinetic-wrap">
+  <div class="k-meta" id="kMeta">01 / 05 · MARINE DRIVE</div>
+  <h1 class="k-head" id="kHead">Midnight<br>Departure</h1>
+  <p class="k-sub" id="kSub">Queen’s Necklace lights curve along the Arabian Sea as the Konkan Express clears the city.</p>
+</div>
+
+<nav class="rail" id="rail" aria-label="Journey chapters"></nav>
+
+<div class="controls">
+  <button id="playBtn" class="pill" type="button" aria-pressed="false">▶ AUTO RIDE</button>
+</div>
+<div class="scroll-cue" id="scrollCue">SCROLL TO TRAVEL ↓</div>
+
+<script>
+"use strict";
+const CHAPTERS = [
+  { p: 0.00, meta: "01 / 05 · 22:45 IST · MARINE DRIVE", head: "Midnight\nDeparture", sub: "Queen’s Necklace lights curve along the Arabian Sea as the Konkan Express clears the city.", sky: ["#070b18", "#13203d", "#1e3a5f"], sunY: 620, sunOp: 0.05 },
+  { p: 0.22, meta: "02 / 05 · 01:20 IST · BHOR GHAT", head: "Sahyadri\nSwitchbacks", sub: "Climbing through stone tunnels and mist-wrapped valleys above the Deccan plateau.", sky: ["#090d1c", "#172542", "#2b4263"], sunY: 560, sunOp: 0.15 },
+  { p: 0.44, meta: "03 / 05 · 04:05 IST · DUDHSAGAR", head: "Four Arches\nOver White Water", sub: "Thundering monsoon cascades plunge past the railway bridge before first light.", sky: ["#141b38", "#2d3561", "#524c7a"], sunY: 480, sunOp: 0.35 },
+  { p: 0.68, meta: "04 / 05 · 05:40 IST · KONKAN COAST", head: "Laterite Cliffs\n& Salt Air", sub: "Indigo melts into saffron. Coconut palms silhouette against the waking Arabian Sea.", sky: ["#1e2952", "#7c3aed", "#f97316"], sunY: 360, sunOp: 0.78 },
+  { p: 0.86, meta: "05 / 05 · 06:28 IST · CHAPORA DAWN", head: "580 KM\nGolden Arrival", sub: "First sunlight hits the Goan shore. Engines idle down into warm coastal morning.", sky: ["#1d4ed8", "#fb923c", "#fde047"], sunY: 250, sunOp: 1.0 },
+];
+
+const kMeta = document.getElementById("kMeta");
+const kHead = document.getElementById("kHead");
+const kSub = document.getElementById("kSub");
+const hudClock = document.getElementById("hudClock");
+const scrollCue = document.getElementById("scrollCue");
+const playBtn = document.getElementById("playBtn");
+const rail = document.getElementById("rail");
+
+const skyTop = document.getElementById("skyTop");
+const skyMid = document.getElementById("skyMid");
+const skyBot = document.getElementById("skyBot");
+const celestial = document.getElementById("celestial");
+const layerFar = document.getElementById("layerFar");
+const layerMid = document.getElementById("layerMid");
+const layerBridge = document.getElementById("layerBridge");
+const layerFore = document.getElementById("layerFore");
+const train = document.getElementById("train");
+
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const dots = CHAPTERS.map((ch) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.title = ch.meta;
+  b.setAttribute("aria-label", ch.head.replace("\n", " "));
+  b.addEventListener("click", () => {
+    setAuto(false);
+    const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    window.scrollTo({ top: (ch.p + 0.02) * maxS, behavior: reduced ? "auto" : "smooth" });
+  });
+  rail.appendChild(b);
+  return b;
+});
+
+let autoOn = false, autoLast = 0;
+function setAuto(on) {
+  autoOn = !!on;
+  playBtn.setAttribute("aria-pressed", autoOn ? "true" : "false");
+  playBtn.textContent = autoOn ? "❚❚ PAUSE" : "▶ AUTO RIDE";
+  if (autoOn) {
+    autoLast = performance.now();
+    const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    if ((window.scrollY || 0) >= maxS - 4) window.scrollTo(0, 0);
+    requestAnimationFrame(tickAuto);
+  }
+}
+function tickAuto(now) {
+  if (!autoOn) return;
+  const dt = Math.min(0.05, (now - autoLast) / 1000); autoLast = now;
+  const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const cur = window.scrollY || 0;
+  const step = maxS * 0.016 * dt;
+  if (cur + step >= maxS) { window.scrollTo(0, maxS); setAuto(false); return; }
+  window.scrollTo(0, cur + step);
+  requestAnimationFrame(tickAuto);
+}
+playBtn.addEventListener("click", () => setAuto(!autoOn));
+window.addEventListener("wheel", () => { if (autoOn) setAuto(false); }, { passive: true });
+window.addEventListener("touchmove", () => { if (autoOn) setAuto(false); }, { passive: true });
+window.addEventListener("keydown", (e) => {
+  if (e.code === "Space") { e.preventDefault(); setAuto(!autoOn); }
+});
+
+let pSmooth = 0, lastIdx = -1;
+function tick() {
+  const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const pTarget = clamp((window.scrollY || 0) / maxS, 0, 1);
+  pSmooth = reduced ? pTarget : lerp(pSmooth, pTarget, 0.1);
+  const p = pSmooth;
+
+  // Parallax layers
+  layerFar.setAttribute("transform", `translate(${(-p * 180).toFixed(1)}, 0)`);
+  layerMid.setAttribute("transform", `translate(${(-p * 380).toFixed(1)}, 0)`);
+  layerBridge.setAttribute("transform", `translate(${(-p * 520).toFixed(1)}, 0)`);
+  layerFore.setAttribute("transform", `translate(${(-p * 760).toFixed(1)}, 0)`);
+  train.setAttribute("transform", `translate(${(p * 760).toFixed(1)}, 0)`);
+  kHead.style.transform = `translate3d(${(-p * 28).toFixed(1)}px, 0, 0)`;
+
+  // Chapter selection & sky transitions
+  let idx = 0;
+  for (let i = CHAPTERS.length - 1; i >= 0; i--) { if (p >= CHAPTERS[i].p) { idx = i; break; } }
+  const ch = CHAPTERS[idx];
+  skyTop.setAttribute("stop-color", ch.sky[0]);
+  skyMid.setAttribute("stop-color", ch.sky[1]);
+  skyBot.setAttribute("stop-color", ch.sky[2]);
+  celestial.setAttribute("transform", `translate(0, ${lerp(220, -160, p).toFixed(1)})`);
+  celestial.setAttribute("opacity", String(lerp(0.12, 1.0, p)));
+
+  if (idx !== lastIdx) {
+    kMeta.textContent = ch.meta;
+    kHead.innerHTML = ch.head.replace("\n", "<br>");
+    kSub.textContent = ch.sub;
+    dots.forEach((d, i) => d.classList.toggle("is-now", i === idx));
+    lastIdx = idx;
+  }
+
+  // Distance & clock HUD (22:45 -> 06:28 IST = 463 mins)
+  const minsTotal = Math.round(22 * 60 + 45 + p * 463) % (24 * 60);
+  const hh = String(Math.floor(minsTotal / 60)).padStart(2, "0");
+  const mm = String(minsTotal % 60).padStart(2, "0");
+  const km = Math.round(p * 580);
+  hudClock.textContent = `${hh}:${mm} IST · ${km} km`;
+  scrollCue.style.opacity = p > 0.02 ? "0" : "";
+
+  if (!document.hidden) requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
