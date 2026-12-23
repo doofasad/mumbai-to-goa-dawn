@@ -132,6 +132,14 @@ function fillRidge(pts,off,baseY,amp,fill){
 const POLE_X=[0.04,0.19,0.31,0.47,0.58,0.74,0.86,0.97];
 const HUT_X=[[0.05,52,26],[0.19,34,18],[0.24,44,22],[0.47,58,30],[0.61,32,16],[0.77,48,24],[0.90,38,20]];
 const PALM_X=[[0.10,0.19],[0.14,0.24],[0.35,0.21],[0.44,0.26],[0.58,0.23],[0.71,0.20],[0.80,0.25],[0.88,0.22]];
+function softEllipse(cx,cy,rx,ry,col,a){
+  ctx.save();ctx.translate(cx,cy);ctx.scale(1,ry/rx);
+  const g=ctx.createRadialGradient(0,0,0,0,0,rx);
+  g.addColorStop(0,'rgba('+col+','+a+')');
+  g.addColorStop(.55,'rgba('+col+','+(a*0.45).toFixed(3)+')');
+  g.addColorStop(1,'rgba('+col+',0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,rx,0,7);ctx.fill();ctx.restore();
+}
 function layer(off,draw){
   const o=((off%TILE)+TILE)%TILE;
   for(let k=-1;k<=Math.ceil(W/TILE)+1;k++) draw(k*TILE-o);
@@ -165,13 +173,20 @@ function townLights(o){
   }
   // sodium glow pools
   for(let i=0;i<6;i++){
-    const gx=((i*0.26+0.08)*W);
-    const g=ctx.createRadialGradient(gx,H*0.775,0,gx,H*0.775,W*0.34);
-    g.addColorStop(0,'rgba(255,152,84,.24)');
-    g.addColorStop(.40,'rgba(255,140,76,.10)');
-    g.addColorStop(.72,'rgba(255,130,70,0)');
-    g.addColorStop(1,'rgba(255,130,70,0)');
-    ctx.fillStyle=g;ctx.fillRect(gx-W*0.34,H*0.40,W*0.68,H*0.60);
+    const gx=((i*0.26+0.09)*W);
+    softEllipse(gx,H*0.80,W*0.26,H*0.15,'255,146,80',0.22);
+  }
+}
+function signals(o){
+  for(let t=0;t<1;t+=1/3){
+    const x=o+t*TILE, gy=H*0.80;
+    ctx.fillStyle='rgba(6,8,12,.95)';
+    ctx.fillRect(x,gy-H*0.075,2.5,H*0.075);
+    const lit=(t>0.5);
+    ctx.beginPath();ctx.arc(x+1.2,gy-H*0.082,3.4,0,7);
+    ctx.fillStyle=lit?'rgba(255,80,60,.95)':'rgba(120,255,160,.9)';
+    ctx.fill();
+    softEllipse(x+1.2,gy-H*0.082,26,26,lit?'255,90,60':'110,255,150',0.22);
   }
 }
 function huts(o){
@@ -298,6 +313,14 @@ function frame(now){
   ctx.clearRect(0,0,W,H);
   const sk=sky(pp);
   stars(pp,t);
+  const night=Math.max(0,1-pp*1.7);
+  if(night>0.01){
+    softEllipse(W*0.18,H*0.20,H*0.10,H*0.10,'210,224,255',0.05*night);
+    ctx.beginPath();ctx.arc(W*0.18,H*0.20,H*0.011,0,7);
+    ctx.fillStyle='rgba(236,240,248,'+(0.75*night).toFixed(2)+')';ctx.fill();
+    softEllipse(W*0.55,H*0.34,W*0.30,H*0.055,'190,205,235',0.045*night);
+    softEllipse(W*0.82,H*0.27,W*0.22,H*0.04,'190,205,235',0.035*night);
+  }
   sun(pp);
   // far hills
   fillRidge(HILL1,pp*260+ (t*0.004),H*0.735,H*0.30,rgb(mix(sk.bot,[10,14,22],0.62)));
@@ -313,6 +336,7 @@ function frame(now){
   if(pp>0.50){ctx.save();ctx.globalAlpha=Math.min(1,(pp-0.50)*3);layer(t*0.02+pp*900,palms);ctx.restore();}
   // poles nearest
   layer(t*0.10+pp*1500,(o)=>poles(o,0.92));
+  ctx.save();ctx.globalAlpha=Math.max(0,1-pp*1.5);layer(t*0.10+pp*1500,signals);ctx.restore();
   streak(t);
   rain(pp,t);
   // vignette on glass
