@@ -213,7 +213,7 @@ html,body{
   z-index:2;
   pointer-events:none;
 }
-.chapter{height:135vh}
+.chapter{height:220vh}
 
 @media(max-width:768px){
   .topbar{left:16px;right:16px;top:calc(14px + env(safe-area-inset-top,0px))}
@@ -306,9 +306,9 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x060913, 0.0085);
+scene.fog = new THREE.FogExp2(0x060913, 0.0065);
 
-const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.2, 600);
+const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.2, 1200);
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -352,22 +352,22 @@ const skyMat = new THREE.ShaderMaterial({
     }
   `
 });
-scene.add(new THREE.Mesh(new THREE.SphereGeometry(420, 32, 20), skyMat));
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(850, 32, 20), skyMat));
 
 // Starfield
-const starCount = 900;
+const starCount = 1100;
 const starPos = new Float32Array(starCount * 3);
 for (let i = 0; i < starCount; i++) {
   const theta = Math.random() * Math.PI * 2;
   const phi = Math.acos(0.15 + Math.random() * 0.85);
-  const r = 360;
+  const r = 720;
   starPos[i*3]   = r * Math.sin(phi) * Math.cos(theta);
   starPos[i*3+1] = r * Math.cos(phi);
   starPos[i*3+2] = r * Math.sin(phi) * Math.sin(theta);
 }
 const starGeo = new THREE.BufferGeometry();
 starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-const starMat = new THREE.PointsMaterial({ color: 0xe6efff, size: 1.1, transparent: true, opacity: 0.85, fog: false });
+const starMat = new THREE.PointsMaterial({ color: 0xe6efff, size: 1.8, transparent: true, opacity: 0.85, fog: false });
 scene.add(new THREE.Points(starGeo, starMat));
 
 // ---- Lighting ----
@@ -380,47 +380,56 @@ sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(1024, 1024);
 scene.add(sunLight);
 
-// ---- 3D Track Spline (460 units winding through coast, tunnel, viaduct, Madgaon) ----
+// ---- 3D Track Spline (1,080 units winding through coast, tunnel, viaduct, Madgaon) ----
+const TRACK_Z_HALF = 540;
 const pts = [];
-const N_PTS = 36;
+const N_PTS = 80;
 for (let i = 0; i <= N_PTS; i++) {
   const u = i / N_PTS;
-  const z = 220 - u * 440;
-  const x = Math.sin(u * Math.PI * 2.4) * 28 + Math.cos(u * Math.PI * 1.1) * 10;
-  // Dip slightly into valley approach, level across viaduct (u 0.66..0.82)
-  const y = Math.sin(u * Math.PI * 2.0) * 1.4;
+  const z = TRACK_Z_HALF - u * (TRACK_Z_HALF * 2);
+  const x = Math.sin(u * Math.PI * 3.0) * 34 + Math.cos(u * Math.PI * 1.4) * 14;
+  const y = Math.sin(u * Math.PI * 2.5) * 1.6;
   pts.push(new THREE.Vector3(x, y, z));
 }
 const trackCurve = new THREE.CatmullRomCurve3(pts);
+const totalTrackLen = trackCurve.getLength();
 
-// Terrain mesh flanking the track (dropping into Panval river valley around z = -80..-140, i.e., u ~0.68..0.82)
-const terrainGeo = new THREE.PlaneGeometry(360, 520, 96, 120);
+// Shared terrain height sampler (keeps a wide, clear camera corridor along the track)
+function sampleTerrainY(vx, vz) {
+  const u = THREE.MathUtils.clamp((TRACK_Z_HALF - vz) / (TRACK_Z_HALF * 2), 0, 1);
+  const trackPt = trackCurve.getPointAt(u);
+  const dx = vx - trackPt.x;
+  const distToTrack = Math.abs(dx);
+  const valleyMask = THREE.MathUtils.smoothstep(u, 0.63, 0.69) * (1 - THREE.MathUtils.smoothstep(u, 0.80, 0.86));
+  const tunnelMask = THREE.MathUtils.smoothstep(u, 0.42, 0.46) * (1 - THREE.MathUtils.smoothstep(u, 0.54, 0.58));
+
+  let h = trackPt.y - 0.65;
+  const ridge = Math.sin(vx * 0.035 + vz * 0.024) * 7.5 + Math.cos(vx * 0.07 - vz * 0.03) * 4.0;
+  // Keep a wide 26-unit clear corridor around the track so hills never block the camera
+  if (distToTrack > 26) {
+    h += Math.min(36, (distToTrack - 26) * 0.28) + Math.max(0, ridge);
+  } else if (distToTrack > 5.0 && valleyMask < 0.2) {
+    h += Math.max(0, (distToTrack - 5.0) * 0.04);
+  }
+  h -= valleyMask * 17.5;
+  if (tunnelMask > 0.05 && distToTrack > 5.6) {
+    h += tunnelMask * Math.min(18, (distToTrack - 5.6) * 1.1);
+  }
+  if (distToTrack < 4.5 && valleyMask < 0.2) h = trackPt.y - 0.55;
+  return h;
+}
+
+const terrainGeo = new THREE.PlaneGeometry(520, 1220, 110, 240);
 terrainGeo.rotateX(-Math.PI / 2);
 const tPos = terrainGeo.attributes.position;
 const tCol = new Float32Array(tPos.count * 3);
-const cHill = new THREE.Color(0x16211e);
-const cRock = new THREE.Color(0x1a1e26);
+const cHill = new THREE.Color(0x16231f);
+const cRock = new THREE.Color(0x1e242e);
 for (let i = 0; i < tPos.count; i++) {
   const vx = tPos.getX(i), vz = tPos.getZ(i);
-  const u = THREE.MathUtils.clamp((220 - vz) / 440, 0, 1);
-  const trackPt = trackCurve.getPointAt(u);
-  const distToTrack = Math.abs(vx - trackPt.x);
-  // Valley depression for Panval Nadi Viaduct (u 0.66..0.84)
-  const valleyMask = THREE.MathUtils.smoothstep(u, 0.63, 0.70) * (1 - THREE.MathUtils.smoothstep(u, 0.80, 0.87));
-  // Mountain rise for Karbude Tunnel (u 0.42..0.58)
-  const tunnelMask = THREE.MathUtils.smoothstep(u, 0.40, 0.46) * (1 - THREE.MathUtils.smoothstep(u, 0.54, 0.60));
-
-  let h = trackPt.y - 0.65;
-  const ridge = Math.sin(vx * 0.045 + vz * 0.03) * 6.5 + Math.cos(vx * 0.09 - vz * 0.04) * 3.5;
-  if (distToTrack > 4.2) {
-    h += Math.min(28, (distToTrack - 4.2) * 0.24) + Math.max(0, ridge);
-  }
-  h -= valleyMask * 16.5;
-  h += tunnelMask * Math.max(0, 14 - distToTrack * 0.1) * 0.65;
-  if (distToTrack < 4.0 && valleyMask < 0.2) h = trackPt.y - 0.55;
-
+  const h = sampleTerrainY(vx, vz);
   tPos.setY(i, h);
-  const col = cHill.clone().lerp(cRock, THREE.MathUtils.clamp((h - 2) / 14, 0, 1));
+  const col = cHill.clone().lerp(cRock, THREE.MathUtils.clamp((h - 2) / 18, 0, 1));
   tCol[i*3] = col.r; tCol[i*3+1] = col.g; tCol[i*3+2] = col.b;
 }
 terrainGeo.setAttribute('color', new THREE.BufferAttribute(tCol, 3));
@@ -429,16 +438,16 @@ const terrain = new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({ vert
 terrain.receiveShadow = true;
 scene.add(terrain);
 
-// Shimmering Panval Nadi river below the viaduct
-const riverGeo = new THREE.PlaneGeometry(240, 110);
+// Shimmering Panval Nadi river below the viaduct (u ~ 0.74 -> z ~ -260)
+const riverGeo = new THREE.PlaneGeometry(420, 240);
 riverGeo.rotateX(-Math.PI / 2);
-const riverMat = new THREE.MeshStandardMaterial({ color: 0x16384a, roughness: 0.18, metalness: 0.78 });
+const riverMat = new THREE.MeshStandardMaterial({ color: 0x16384a, roughness: 0.16, metalness: 0.80 });
 const river = new THREE.Mesh(riverGeo, riverMat);
-river.position.set(0, -11.5, -108);
+river.position.set(0, -12.5, -260);
 scene.add(river);
 
 // Instanced Sleepers + Steel Rails + Catenary Masts
-const sleeperCount = 560;
+const sleeperCount = 1300;
 const sleeperGeo = new THREE.BoxGeometry(2.4, 0.14, 0.28);
 const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x262930, roughness: 0.9 });
 const sleepers = new THREE.InstancedMesh(sleeperGeo, sleeperMat, sleeperCount);
@@ -456,8 +465,8 @@ scene.add(sleepers);
 
 function buildRail(offsetX) {
   const rPts = [];
-  for (let i = 0; i <= 220; i++) {
-    const u = i / 220;
+  for (let i = 0; i <= 520; i++) {
+    const u = i / 520;
     const pt = trackCurve.getPointAt(u);
     const tan = trackCurve.getTangentAt(u);
     const side = new THREE.Vector3().crossVectors(tan, new THREE.Vector3(0, 1, 0)).normalize();
@@ -465,7 +474,7 @@ function buildRail(offsetX) {
   }
   const rCurve = new THREE.CatmullRomCurve3(rPts);
   const mesh = new THREE.Mesh(
-    new THREE.TubeGeometry(rCurve, 220, 0.06, 6, false),
+    new THREE.TubeGeometry(rCurve, 520, 0.06, 6, false),
     new THREE.MeshStandardMaterial({ color: 0x9aa6b8, metalness: 0.85, roughness: 0.25 })
   );
   scene.add(mesh);
@@ -474,7 +483,7 @@ buildRail(-0.72);
 buildRail(0.72);
 
 // Catenary masts & contact wire
-const mastCount = 46;
+const mastCount = 110;
 const mastGeo = new THREE.BoxGeometry(0.16, 4.6, 0.16);
 const mastMat = new THREE.MeshStandardMaterial({ color: 0x2b3340, metalness: 0.6, roughness: 0.5 });
 const masts = new THREE.InstancedMesh(mastGeo, mastMat, mastCount);
@@ -484,7 +493,7 @@ for (let i = 0; i < mastCount; i++) {
   const pt = trackCurve.getPointAt(u);
   const tan = trackCurve.getTangentAt(u);
   const side = new THREE.Vector3().crossVectors(tan, new THREE.Vector3(0, 1, 0)).normalize();
-  dummy.position.copy(pt).addScaledVector(side, 2.2).add(new THREE.Vector3(0, 2.1, 0));
+  dummy.position.copy(pt).addScaledVector(side, 2.4).add(new THREE.Vector3(0, 2.1, 0));
   dummy.lookAt(dummy.position.clone().add(tan));
   dummy.updateMatrix();
   masts.setMatrixAt(i, dummy.matrix);
@@ -492,34 +501,34 @@ for (let i = 0; i < mastCount; i++) {
 }
 scene.add(masts);
 scene.add(new THREE.Mesh(
-  new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wirePts), 160, 0.025, 4, false),
+  new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wirePts), 360, 0.025, 4, false),
   new THREE.MeshBasicMaterial({ color: 0x566478 })
 ));
 
-// Panval Nadi Viaduct Piers (u = 0.66..0.82)
+// Panval Nadi Viaduct Piers (u = 0.65..0.83)
 const pierMat = new THREE.MeshStandardMaterial({ color: 0x383d46, roughness: 0.85 });
-for (let u = 0.66; u <= 0.82; u += 0.026) {
+for (let u = 0.65; u <= 0.83; u += 0.015) {
   const pt = trackCurve.getPointAt(u);
-  const pier = new THREE.Mesh(new THREE.BoxGeometry(2.2, 16, 1.4), pierMat);
-  pier.position.set(pt.x, pt.y - 8.2, pt.z);
+  const pier = new THREE.Mesh(new THREE.BoxGeometry(2.2, 18, 1.5), pierMat);
+  pier.position.set(pt.x, pt.y - 9.2, pt.z);
   scene.add(pier);
 }
 
-// Karbude Tunnel Bore (u = 0.44..0.56)
+// Karbude Tunnel Bore (u = 0.44..0.56) — wide 5.0-unit radius so camera flies cleanly inside
 const tunnelLampMat = new THREE.MeshBasicMaterial({ color: 0xffb866 });
-for (let u = 0.44; u <= 0.56; u += 0.008) {
+for (let u = 0.44; u <= 0.56; u += 0.004) {
   const pt = trackCurve.getPointAt(u);
   const tan = trackCurve.getTangentAt(u);
   const arch = new THREE.Mesh(
-    new THREE.TorusGeometry(3.8, 0.55, 8, 16, Math.PI),
+    new THREE.TorusGeometry(5.0, 0.55, 8, 18, Math.PI),
     new THREE.MeshStandardMaterial({ color: 0x161920, roughness: 0.95 })
   );
   arch.position.copy(pt).add(new THREE.Vector3(0, 0.5, 0));
   arch.lookAt(pt.clone().add(tan).add(new THREE.Vector3(0, 0.5, 0)));
   scene.add(arch);
-  if (Math.round(u * 1000) % 24 === 0) {
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), tunnelLampMat);
-    bulb.position.copy(pt).add(new THREE.Vector3(0, 3.6, 0));
+  if (Math.round(u * 1000) % 16 === 0) {
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), tunnelLampMat);
+    bulb.position.copy(pt).add(new THREE.Vector3(0, 4.7, 0));
     scene.add(bulb);
   }
 }
@@ -598,6 +607,9 @@ function createLocomotive() {
 
   g.add(createBogie(-2.9));
   g.add(createBogie(2.9));
+  const rearCoupler = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.35, 0.65), matDark);
+  rearCoupler.position.set(0, 0.92, 4.55);
+  g.add(rearCoupler);
   g.userData.spot = spot;
   return g;
 }
@@ -608,6 +620,14 @@ function createCoach(isTail) {
   body.position.y = 1.62;
   body.castShadow = true;
   g.add(body);
+
+  // Accordion vestibule gangway bellows + couplers at both ends
+  for (const dz of [-5.22, 5.22]) {
+    if (isTail && dz > 0) continue;
+    const gangway = new THREE.Mesh(new THREE.BoxGeometry(1.38, 1.82, 0.48), matDark);
+    gangway.position.set(0, 1.60, dz);
+    g.add(gangway);
+  }
 
   const roof = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.22, 10.0), matRoof);
   roof.position.y = 2.72;
@@ -678,10 +698,10 @@ function fmtT(v){ v=((Math.round(v)%1440)+1440)%1440; return `${String(Math.floo
 function getCameraRig(pp) {
   const keys = [
     { at:0.00, off:new THREE.Vector3(14, 5.5, -14), look:new THREE.Vector3(0, 1.5, -8),  fov:46 },
-    { at:0.25, off:new THREE.Vector3(11, 2.8, 12),  look:new THREE.Vector3(0, 1.6, 10),  fov:44 },
-    { at:0.48, off:new THREE.Vector3(2.8, 2.6, 7.5),look:new THREE.Vector3(0, 1.8, -12), fov:54 },
-    { at:0.74, off:new THREE.Vector3(-22, 9.5, 22), look:new THREE.Vector3(0, 0.5, 16),  fov:42 },
-    { at:1.00, off:new THREE.Vector3(13, 4.2, -16), look:new THREE.Vector3(0, 1.5, 8),   fov:44 }
+    { at:0.26, off:new THREE.Vector3(11, 3.0, 12),  look:new THREE.Vector3(0, 1.6, 10),  fov:44 },
+    { at:0.49, off:new THREE.Vector3(0.0, 2.5, 11.5),look:new THREE.Vector3(0, 2.0, -14),fov:54 },
+    { at:0.74, off:new THREE.Vector3(-21, 9.5, 22), look:new THREE.Vector3(0, 0.5, 16),  fov:42 },
+    { at:1.00, off:new THREE.Vector3(13, 4.4, -16), look:new THREE.Vector3(0, 1.5, 8),   fov:44 }
   ];
   let i = 0;
   while (i < keys.length - 2 && pp > keys[i+1].at) i++;
@@ -699,6 +719,9 @@ const cMidNight = new THREE.Color(0x10182e), cMidDawn = new THREE.Color(0xa66a6a
 const cBotNight = new THREE.Color(0x1e2844), cBotDawn = new THREE.Color(0xf4a86c), cBotMorn = new THREE.Color(0xede1c4);
 const cFogNight = new THREE.Color(0x070b15), cFogMorn = new THREE.Color(0xaec8d6);
 
+// Exact physical arc-length offsets from locomotive center so cars & vestibules lock together
+const carArcOffsets = [0, 9.75, 20.20, 30.65, 41.10, 51.55];
+
 gsap.ticker.add((time) => {
   lenis.raf(time * 1000);
   const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -707,13 +730,12 @@ gsap.ticker.add((time) => {
   progEl.style.width = `${(pp * 100).toFixed(2)}%`;
   if (pp > 0.03) hintEl.style.opacity = '0'; else hintEl.style.opacity = '1';
 
-  // Position 6 cars along the 3D spline
-  const headU = THREE.MathUtils.lerp(0.10, 0.92, pp);
-  const carSpacingU = 0.0255;
+  // Position 6 cars along the 3D spline using exact arc-length offsets
+  const headU = THREE.MathUtils.lerp(0.08, 0.94, pp);
   trainCars.forEach((car, idx) => {
-    const u = THREE.MathUtils.clamp(headU - idx * carSpacingU, 0.002, 0.998);
+    const u = THREE.MathUtils.clamp(headU - carArcOffsets[idx] / totalTrackLen, 0.002, 0.998);
     const pt = trackCurve.getPointAt(u);
-    const ahead = trackCurve.getPointAt(Math.min(0.999, u + 0.004));
+    const ahead = trackCurve.getPointAt(Math.min(0.999, u + 0.003));
     car.position.copy(pt);
     car.lookAt(ahead);
     // Note: locomotive & coaches face -Z locally, so flip 180 deg around Y to align with +ahead
@@ -721,24 +743,32 @@ gsap.ticker.add((time) => {
   });
 
   // Rotate wheels
-  const wheelAngle = pp * 160 + time * 1.8;
+  const wheelAngle = pp * 360 + time * 1.8;
   for (const w of wheels) w.rotation.x = wheelAngle;
 
   // Camera rig relative to locomotive
   const loco = trainCars[0];
   const rig = getCameraRig(pp);
+  const tunnelAmt = THREE.MathUtils.smoothstep(headU, 0.43, 0.46) * (1 - THREE.MathUtils.smoothstep(headU, 0.54, 0.57));
   const locoForward = trackCurve.getTangentAt(headU);
   const locoSide = new THREE.Vector3().crossVectors(locoForward, new THREE.Vector3(0, 1, 0)).normalize();
   const camTargetPos = loco.position.clone()
     .addScaledVector(locoSide, rig.off.x)
     .add(new THREE.Vector3(0, rig.off.y, 0))
     .addScaledVector(locoForward, -rig.off.z);
+
+  // Never let the camera clip below terrain outside the tunnel bore
+  if (tunnelAmt < 0.15) {
+    const groundY = sampleTerrainY(camTargetPos.x, camTargetPos.z);
+    camTargetPos.y = Math.max(camTargetPos.y, groundY + 3.0);
+  }
+
   const lookTarget = loco.position.clone()
     .addScaledVector(locoSide, rig.look.x)
     .add(new THREE.Vector3(0, rig.look.y, 0))
     .addScaledVector(locoForward, -rig.look.z);
 
-  camera.position.lerp(camTargetPos, 0.12);
+  camera.position.lerp(camTargetPos, 0.14);
   camera.lookAt(lookTarget);
   if (Math.abs(camera.fov - rig.fov) > 0.05) {
     camera.fov = THREE.MathUtils.lerp(camera.fov, rig.fov, 0.1);
@@ -749,7 +779,6 @@ gsap.ticker.add((time) => {
   const dawnMix = THREE.MathUtils.smoothstep(pp, 0.28, 0.65);
   const mornMix = THREE.MathUtils.smoothstep(pp, 0.62, 1.00);
   const nightAmt = 1 - THREE.MathUtils.smoothstep(pp, 0.25, 0.72);
-  const tunnelAmt = THREE.MathUtils.smoothstep(headU, 0.43, 0.46) * (1 - THREE.MathUtils.smoothstep(headU, 0.54, 0.57));
 
   skyUniforms.uTop.value.copy(cTopNight).lerp(cTopDawn, dawnMix).lerp(cTopMorn, mornMix);
   skyUniforms.uMid.value.copy(cMidNight).lerp(cMidDawn, dawnMix).lerp(cMidMorn, mornMix);
@@ -814,7 +843,7 @@ function autoTick(now) {
   if (!autoOn) return;
   const dt = Math.min(0.05, (now - autoLast) / 1000);
   autoLast = now;
-  const ms = maxScroll(), cur = lenis.scroll || 0, step = ms * 0.018 * dt;
+  const ms = maxScroll(), cur = lenis.scroll || 0, step = ms * 0.0085 * dt;
   if (cur + step >= ms) { lenis.scrollTo(ms, { immediate: true }); setAuto(false); return; }
   lenis.scrollTo(cur + step, { immediate: true });
   requestAnimationFrame(autoTick);
