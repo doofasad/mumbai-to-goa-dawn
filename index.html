@@ -535,6 +535,202 @@ function nearField(pp,night,dawn){
   }
   ctx.restore();
 }
+function drawBogie(cx,railY,axles,wheelR,spin){
+  ctx.save();
+  ctx.fillStyle='#080b10';
+  const spanW=(axles-1)*wheelR*2.9;
+  ctx.fillRect(cx-spanW*0.5-wheelR*0.9,railY-wheelR*1.65,spanW+wheelR*1.8,wheelR*0.75);
+  ctx.fillStyle='#141b24';
+  ctx.fillRect(cx-spanW*0.38,railY-wheelR*2.0,spanW*0.76,wheelR*0.45);
+  for(let i=0;i<axles;i++){
+    const wx=cx+(i-(axles-1)*0.5)*wheelR*2.9, wy=railY-wheelR;
+    ctx.fillStyle='#0a0e14';
+    ctx.beginPath();ctx.arc(wx,wy,wheelR,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(170,185,205,0.45)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.arc(wx,wy,wheelR*0.72,0,7);ctx.stroke();
+    ctx.fillStyle='rgba(190,205,220,0.6)';
+    ctx.beginPath();ctx.arc(wx,wy,wheelR*0.26,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(170,185,205,0.35)';
+    ctx.beginPath();
+    ctx.moveTo(wx+Math.cos(spin)*wheelR*0.65,wy+Math.sin(spin)*wheelR*0.65);
+    ctx.lineTo(wx-Math.cos(spin)*wheelR*0.65,wy-Math.sin(spin)*wheelR*0.65);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawPantograph(px,roofY,wireY,dawn){
+  const h=Math.max(8,roofY-wireY), midY=roofY-h*0.52;
+  ctx.save();
+  ctx.strokeStyle=rgb(mix([26,32,42],[56,66,80],dawn));
+  ctx.lineWidth=1.5;
+  ctx.beginPath();
+  ctx.moveTo(px-6,roofY);ctx.lineTo(px-13,midY);ctx.lineTo(px-2,wireY);
+  ctx.moveTo(px+6,roofY);ctx.lineTo(px+13,midY);ctx.lineTo(px+2,wireY);
+  ctx.stroke();
+  ctx.fillStyle='#1f2630';
+  ctx.fillRect(px-9,wireY-1.5,18,2.5);
+  ctx.fillRect(px-8,roofY-2.5,16,3);
+  ctx.restore();
+}
+function drawCoach(x,railY,w,h,night,dawn,spin,seed,isTail){
+  const bodyB=railY-h*0.24, bodyH=h*0.76, roofY=bodyB-bodyH;
+  ctx.save();
+  // Underframe equipment boxes
+  ctx.fillStyle='#090d13';
+  ctx.fillRect(x+w*0.26,bodyB,w*0.48,h*0.10);
+  ctx.fillRect(x+w*0.30,bodyB+h*0.02,w*0.11,h*0.11);
+  ctx.fillRect(x+w*0.56,bodyB+h*0.02,w*0.12,h*0.11);
+  // Bogies
+  drawBogie(x+w*0.16,railY,2,h*0.095,spin);
+  drawBogie(x+w*0.84,railY,2,h*0.095,spin+0.9);
+  // Main LHB body shell
+  const bodyCol=rgb(mix([15,24,38],[34,54,84],dawn));
+  const roofCol=rgb(mix([22,30,42],[64,82,104],dawn));
+  ctx.fillStyle=bodyCol;
+  ctx.fillRect(x,roofY+h*0.08,w,bodyH-h*0.08);
+  // Roof crown + HVAC pods
+  ctx.fillStyle=roofCol;
+  ctx.fillRect(x+2,roofY,w-4,h*0.09);
+  ctx.fillRect(x+w*0.16,roofY-h*0.055,w*0.14,h*0.055);
+  ctx.fillRect(x+w*0.70,roofY-h*0.055,w*0.14,h*0.055);
+  // Cream & amber livery stripes
+  ctx.fillStyle=rgb(mix([130,136,142],[226,222,210],0.4+0.6*dawn));
+  ctx.fillRect(x,roofY+bodyH*0.66,w,Math.max(1.5,h*0.055));
+  ctx.fillStyle=rgb(mix([155,95,42],[240,162,74],0.45+0.55*dawn));
+  ctx.fillRect(x,roofY+bodyH*0.72,w,Math.max(1,h*0.028));
+  // Dark window band
+  ctx.fillStyle='#0b111b';
+  ctx.fillRect(x+w*0.03,roofY+bodyH*0.20,w*0.94,bodyH*0.36);
+  // Doors at both ends
+  for(const dx of [0.04,0.91]){
+    ctx.fillStyle=rgb(mix([22,34,52],[46,70,104],dawn));
+    ctx.fillRect(x+w*dx,roofY+bodyH*0.16,w*0.05,bodyH*0.78);
+    ctx.fillStyle='rgba(255,204,132,'+(0.15+0.45*night).toFixed(2)+')';
+    ctx.fillRect(x+w*(dx+0.014),roofY+bodyH*0.22,w*0.022,bodyH*0.26);
+  }
+  // Passenger windows with lit interior glow & mullions
+  const winN=8, wx0=x+w*0.125, ww=w*0.072, gap=w*0.095, wy=roofY+bodyH*0.23, wh=bodyH*0.29;
+  for(let i=0;i<winN;i++){
+    const wx=wx0+i*gap;
+    const lit=((i+seed)%5!==0);
+    if(night>0.04&&lit){
+      const warm=0.55+0.35*Math.sin(seed*3.1+i*1.7);
+      ctx.fillStyle='rgba(255,206,132,'+(night*warm*0.92).toFixed(2)+')';
+      ctx.fillRect(wx,wy,ww,wh);
+      softEllipse(wx+ww*0.5,wy+wh*0.5,ww*1.4,wh*1.3,'255,194,116',0.16*night*warm);
+    }else{
+      ctx.fillStyle=rgb(mix([18,28,44],[118,150,182],dawn*0.75));
+      ctx.fillRect(wx,wy,ww,wh);
+    }
+    ctx.fillStyle='rgba(10,16,26,0.55)';
+    ctx.fillRect(wx+ww*0.48,wy,1,wh);
+  }
+  // Red tail lamp on last coach
+  if(isTail&&night>0.05){
+    ctx.fillStyle='rgba(255,64,54,'+(0.75*night+0.2).toFixed(2)+')';
+    ctx.fillRect(x-2,roofY+bodyH*0.62,3,4);
+    softEllipse(x-2,roofY+bodyH*0.64,14,10,'255,60,50',0.35*night);
+  }
+  ctx.restore();
+}
+function drawLoco(x,railY,w,h,night,dawn,spin,t,wireY){
+  const bodyB=railY-h*0.24, bodyH=h*0.78, roofY=bodyB-bodyH;
+  ctx.save();
+  // Underframe & cowcatcher
+  ctx.fillStyle='#080c12';
+  ctx.fillRect(x+w*0.22,bodyB,w*0.52,h*0.12);
+  ctx.beginPath();
+  ctx.moveTo(x+w*0.93,bodyB+h*0.02);ctx.lineTo(x+w*1.02,railY-2);ctx.lineTo(x+w*0.88,railY-2);ctx.closePath();ctx.fill();
+  // Twin 3-axle Co-Co bogies
+  drawBogie(x+w*0.21,railY,3,h*0.098,spin);
+  drawBogie(x+w*0.75,railY,3,h*0.098,spin+1.2);
+  // Sloped locomotive body (WAP-7 / WDP-4D silhouette)
+  const locoCol=rgb(mix([18,28,44],[42,64,96],dawn));
+  const roofCol=rgb(mix([24,34,48],[74,92,114],dawn));
+  ctx.fillStyle=locoCol;
+  ctx.beginPath();
+  ctx.moveTo(x,bodyB);ctx.lineTo(x,roofY+h*0.08);
+  ctx.lineTo(x+w*0.84,roofY+h*0.08);ctx.lineTo(x+w*0.94,roofY+h*0.24);
+  ctx.lineTo(x+w*0.98,bodyB);ctx.closePath();ctx.fill();
+  // Roof + dynamic brake humps
+  ctx.fillStyle=roofCol;
+  ctx.fillRect(x+3,roofY,w*0.80,h*0.09);
+  ctx.fillRect(x+w*0.30,roofY-h*0.05,w*0.28,h*0.05);
+  // Twin pantographs reaching contact wire
+  drawPantograph(x+w*0.24,roofY,wireY,dawn);
+  drawPantograph(x+w*0.64,roofY,wireY,dawn);
+  // Occasional pantograph spark at night
+  if(night>0.12&&Math.sin(t*0.029)>0.965){
+    softEllipse(x+w*0.64,wireY,18,12,'180,225,255',0.55*night);
+    ctx.fillStyle='rgba(235,248,255,0.95)';ctx.fillRect(x+w*0.64-2,wireY-2,4,4);
+  }
+  // Bold livery stripe + Konkan nose accent
+  ctx.fillStyle=rgb(mix([185,108,42],[248,168,72],0.5+0.5*dawn));
+  ctx.fillRect(x,roofY+bodyH*0.62,w*0.96,Math.max(2,h*0.07));
+  // Side cooling grilles
+  ctx.fillStyle='rgba(8,12,18,0.68)';
+  for(let i=0;i<5;i++)ctx.fillRect(x+w*(0.24+i*0.08),roofY+bodyH*0.24,w*0.055,bodyH*0.26);
+  // Cab windshield + warm cab glow
+  ctx.fillStyle=night>0.1?'rgba(255,212,146,'+(0.65*night).toFixed(2)+')':rgb(mix([20,30,45],[140,174,204],dawn));
+  ctx.beginPath();
+  ctx.moveTo(x+w*0.80,roofY+bodyH*0.22);ctx.lineTo(x+w*0.91,roofY+bodyH*0.26);
+  ctx.lineTo(x+w*0.93,roofY+bodyH*0.46);ctx.lineTo(x+w*0.80,roofY+bodyH*0.46);ctx.closePath();ctx.fill();
+  // Headlamp & volumetric beam
+  const hx=x+w*0.975, hy=roofY+bodyH*0.58;
+  ctx.fillStyle='rgba(255,248,225,0.95)';
+  ctx.beginPath();ctx.arc(hx,hy,2.8,0,7);ctx.fill();
+  if(night>0.05){
+    const bg=ctx.createLinearGradient(hx,hy,hx+W*0.34,hy);
+    bg.addColorStop(0,'rgba(255,238,195,'+(0.34*night).toFixed(3)+')');
+    bg.addColorStop(1,'rgba(255,238,195,0)');
+    ctx.fillStyle=bg;
+    ctx.beginPath();ctx.moveTo(hx,hy-2);ctx.lineTo(hx+W*0.34,hy-H*0.055);
+    ctx.lineTo(hx+W*0.34,hy+H*0.045);ctx.lineTo(hx,hy+2);ctx.closePath();ctx.fill();
+    softEllipse(hx+6,hy,24,14,'255,236,188',0.38*night);
+  }
+  ctx.restore();
+}
+function drawTrain(pp,t,night,dawn){
+  const gy=H*0.800, railY=gy-2;
+  // Rails, sleepers & track shadow
+  ctx.save();
+  ctx.fillStyle='#0a0e15';
+  ctx.fillRect(0,railY,W,3);
+  const slOff=(((pp*1500)%18)+18)%18;
+  ctx.fillStyle='rgba(16,22,30,0.85)';
+  for(let sx=-18;sx<W+18;sx+=18)ctx.fillRect(sx-slOff,railY+2,8,3);
+  ctx.restore();
+  const h=Math.max(42,Math.min(72,H*0.072));
+  const coachW=h*4.25, locoW=h*3.65, gap=4;
+  const spin=pp*85+t*0.012;
+  const wireY=gy-H*0.124;
+  const locoX=W*0.60+Math.sin(t*0.0007)*12;
+  const bounce=Math.sin(t*0.018)*0.6;
+  // Vestibule couplers + 3 coaches + locomotive
+  ctx.fillStyle='#06090e';
+  for(let c=1;c<=3;c++){
+    const cx=locoX-c*(coachW+gap), cy=railY+Math.sin(t*0.018+c*1.3)*0.65;
+    ctx.fillRect(cx+coachW-1,cy-h*0.82,gap+2,h*0.58);
+    drawCoach(cx,cy,coachW,h,night,dawn,spin+c*0.5,c*3,c===3);
+  }
+  drawLoco(locoX,railY+bounce,locoW,h,night,dawn,spin,t,wireY);
+  // Oncoming express train streaks past at pp ~0.22 and ~0.58
+  for(const mark of [0.22,0.58]){
+    const d=(pp-mark)*16;
+    if(Math.abs(d)<1.4){
+      const px=W*(0.5-d*1.1), py=railY-h*0.72;
+      ctx.save();
+      ctx.fillStyle='rgba(14,20,30,0.72)';
+      ctx.fillRect(px,py,W*0.45,h*0.62);
+      for(let i=0;i<14;i++){
+        ctx.fillStyle='rgba(255,212,140,'+(0.55*night+0.25).toFixed(2)+')';
+        ctx.fillRect(px+16+i*24,py+h*0.14,16,h*0.18);
+      }
+      softEllipse(px,py+h*0.36,36,16,'255,235,190',0.5*night+0.2);
+      ctx.restore();
+    }
+  }
+}
 function frame(now){
   const t=now-startT;
   if(lenis){lenis.raf(now);p=target;}else{p+=(target-p)*0.09;}
@@ -559,6 +755,7 @@ function frame(now){
     ctx.save();ctx.translate(sx,H*0.803);ctx.scale(e.s,e.s);
     evDraw(e,0,0,night,dawn);ctx.restore();
   }
+  drawTrain(pp,t,night,dawn);
   overhead(pp*1500,0.95,night);
   for(const [u,v] of HUTS){
     const x=(((u*1400+t*0.03+pp*640)%1400)+1400)%1400-200;
