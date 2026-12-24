@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="10111 Konkan Kanya Express — 3D WebGL scroll film from Mumbai CSMT to Madgaon, Goa. Built with Three.js, GSAP ScrollTrigger, and Lenis.">
-<title>10111 · Konkan Kanya — 3D Journey</title>
+<meta name="description" content="Indian Railways 3D Motion Film — Choose any From & To across India and ride an authentic LHB Express through mountains, deserts, rivers, tunnels, and coastlines.">
+<title>Indian Railways · 3D Scroll Journey</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.css">
 <style>
 :root{
   --ink:#f4f6fa;
-  --muted:rgba(244,246,250,.64);
+  --muted:rgba(244,246,250,.66);
   --amber:#ffb463;
-  --line:rgba(244,246,250,.16);
-  --glass:rgba(8,12,20,.52);
+  --line:rgba(244,246,250,.18);
+  --glass:rgba(8,12,20,.68);
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
@@ -38,32 +38,41 @@ html,body{
   z-index:1;
   pointer-events:none;
   background:
-    linear-gradient(to bottom,rgba(4,6,11,.55) 0%,transparent 22%,transparent 68%,rgba(4,6,11,.78) 100%),
-    radial-gradient(circle at center,transparent 55%,rgba(3,5,9,.55) 100%);
+    linear-gradient(to bottom,rgba(4,6,11,.58) 0%,transparent 22%,transparent 68%,rgba(4,6,11,.80) 100%),
+    radial-gradient(circle at center,transparent 56%,rgba(3,5,9,.52) 100%);
 }
 .prog{
   position:fixed;
   top:0;left:0;
-  height:2px;width:0%;
+  height:2.5px;width:0%;
   background:var(--amber);
-  z-index:10;
+  z-index:12;
   box-shadow:0 0 12px var(--amber);
 }
 .topbar{
   position:fixed;
-  top:calc(20px + env(safe-area-inset-top,0px));
-  left:28px;right:28px;
-  z-index:5;
+  top:calc(18px + env(safe-area-inset-top,0px));
+  left:26px;right:26px;
+  z-index:8;
   display:flex;
   justify-content:space-between;
   align-items:flex-start;
+  gap:14px;
   pointer-events:none;
 }
-.brand{font-family:var(--mono)}
+.brand{
+  font-family:var(--mono);
+  pointer-events:auto;
+}
+.brand-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
 .brand b{
-  display:block;
-  font-size:11px;
-  letter-spacing:.26em;
+  font-size:11.5px;
+  letter-spacing:.22em;
   text-transform:uppercase;
   font-weight:600;
 }
@@ -71,9 +80,25 @@ html,body{
   display:block;
   margin-top:4px;
   font-size:10px;
-  letter-spacing:.12em;
+  letter-spacing:.11em;
   color:var(--muted);
 }
+.route-toggle{
+  height:26px;
+  padding:0 10px;
+  border-radius:999px;
+  border:1px solid var(--amber);
+  background:rgba(255,180,99,.14);
+  color:var(--amber);
+  font-family:var(--mono);
+  font-size:9px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:background .2s,color .2s;
+}
+.route-toggle:hover{background:var(--amber);color:#140e08}
+
 .clock{
   text-align:right;
   font-family:var(--mono);
@@ -82,20 +107,20 @@ html,body{
   font-size:clamp(18px,2.2vw,26px);
   letter-spacing:.06em;
   font-variant-numeric:tabular-nums;
-  font-weight:500;
+  font-weight:600;
 }
 .clock .meta{
   margin-top:3px;
   font-size:9.5px;
-  letter-spacing:.18em;
+  letter-spacing:.16em;
   color:var(--amber);
 }
 
 .controls{
   position:fixed;
   top:calc(74px + env(safe-area-inset-top,0px));
-  right:28px;
-  z-index:6;
+  right:26px;
+  z-index:7;
   display:flex;
   gap:8px;
 }
@@ -122,12 +147,121 @@ html,body{
   font-weight:600;
 }
 
+/* Route Planner Drawer */
+.planner{
+  position:fixed;
+  top:calc(68px + env(safe-area-inset-top,0px));
+  left:26px;
+  z-index:11;
+  width:min(440px,calc(100vw - 32px));
+  background:rgba(7,11,18,.92);
+  backdrop-filter:blur(16px);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:14px 16px;
+  box-shadow:0 20px 60px rgba(0,0,0,.65);
+  display:none;
+}
+.planner.open{display:block}
+.planner-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:10px;
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:.18em;
+  color:var(--amber);
+}
+.planner-close{
+  background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:2px 6px;
+}
+.planner-close:hover{color:#fff}
+.planner-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.field label{
+  display:block;
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.16em;
+  color:var(--muted);
+  margin-bottom:4px;
+}
+.field input{
+  width:100%;
+  height:34px;
+  padding:0 10px;
+  border-radius:6px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.06);
+  color:#fff;
+  font-family:var(--mono);
+  font-size:11.5px;
+  outline:none;
+}
+.field input:focus{border-color:var(--amber)}
+.planner-actions{
+  display:flex;
+  gap:8px;
+  margin-top:10px;
+  align-items:center;
+}
+.go-btn{
+  flex:1;
+  height:34px;
+  border:0;
+  border-radius:6px;
+  background:var(--amber);
+  color:#140e08;
+  font-family:var(--mono);
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+.swap-btn{
+  height:34px;
+  padding:0 10px;
+  border-radius:6px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.05);
+  color:#fff;
+  font-family:var(--mono);
+  font-size:11px;
+  cursor:pointer;
+}
+.presets{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px solid rgba(255,255,255,.09);
+}
+.presets button{
+  padding:5px 9px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.04);
+  color:var(--ink);
+  font-family:var(--mono);
+  font-size:9px;
+  letter-spacing:.08em;
+  cursor:pointer;
+  transition:border-color .15s,background .15s;
+}
+.presets button:hover{border-color:var(--amber);background:rgba(255,180,99,.12)}
+
 .rail{
   position:fixed;
-  right:28px;
+  right:26px;
   top:50%;
   transform:translateY(-50%);
-  z-index:5;
+  z-index:6;
   display:flex;
   flex-direction:column;
   gap:14px;
@@ -165,10 +299,10 @@ html,body{
 
 .caption{
   position:fixed;
-  left:28px;
-  bottom:calc(28px + env(safe-area-inset-bottom,0px));
-  z-index:5;
-  width:min(500px,calc(100vw - 140px));
+  left:26px;
+  bottom:calc(26px + env(safe-area-inset-bottom,0px));
+  z-index:6;
+  width:min(520px,calc(100vw - 140px));
   pointer-events:none;
 }
 .caption .kicker{
@@ -176,30 +310,30 @@ html,body{
   font-size:10px;
   letter-spacing:.22em;
   color:var(--amber);
-  margin-bottom:8px;
+  margin-bottom:7px;
 }
 .caption h1{
   margin:0;
-  font-size:clamp(26px,4vw,44px);
+  font-size:clamp(24px,3.8vw,42px);
   font-weight:600;
   letter-spacing:-.02em;
   line-height:1.05;
   text-shadow:0 4px 24px rgba(0,0,0,.65);
 }
 .caption p{
-  margin:10px 0 0;
-  font-size:clamp(13px,1.2vw,15px);
-  line-height:1.55;
-  color:rgba(244,246,250,.84);
-  text-shadow:0 2px 14px rgba(0,0,0,.8);
+  margin:9px 0 0;
+  font-size:clamp(12.5px,1.15vw,14.5px);
+  line-height:1.52;
+  color:rgba(244,246,250,.86);
+  text-shadow:0 2px 14px rgba(0,0,0,.85);
 }
 .caption p b{color:#fff;font-weight:600}
 
 .hint{
   position:fixed;
-  right:28px;
-  bottom:calc(28px + env(safe-area-inset-bottom,0px));
-  z-index:5;
+  right:26px;
+  bottom:calc(26px + env(safe-area-inset-bottom,0px));
+  z-index:6;
   font-family:var(--mono);
   font-size:9.5px;
   letter-spacing:.18em;
@@ -208,19 +342,16 @@ html,body{
   transition:opacity .4s;
 }
 
-.scroll-track{
-  position:relative;
-  z-index:2;
-  pointer-events:none;
-}
+.scroll-track{position:relative;z-index:2;pointer-events:none}
 .chapter{height:220vh}
 
 @media(max-width:768px){
-  .topbar{left:16px;right:16px;top:calc(14px + env(safe-area-inset-top,0px))}
-  .controls{right:16px;top:calc(66px + env(safe-area-inset-top,0px))}
-  .rail{right:14px;gap:12px}
+  .topbar{left:14px;right:14px;top:calc(12px + env(safe-area-inset-top,0px))}
+  .controls{right:14px;top:calc(64px + env(safe-area-inset-top,0px))}
+  .planner{left:14px;top:calc(62px + env(safe-area-inset-top,0px))}
+  .rail{right:12px;gap:12px}
   .rail .lbl{display:none}
-  .caption{left:16px;right:44px;width:auto;bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+  .caption{left:14px;right:40px;width:auto;bottom:calc(20px + env(safe-area-inset-bottom,0px))}
   .hint{display:none}
 }
 </style>
@@ -239,8 +370,11 @@ html,body{
 
 <header class="topbar">
   <div class="brand">
-    <b>10111 · Konkan Kanya Express</b>
-    <span>Mumbai CSMT → Madgaon · 588 km</span>
+    <div class="brand-row">
+      <b id="trainName">10111 · Konkan Kanya Express</b>
+      <button class="route-toggle" id="openPlanner" type="button">⇄ Change Route</button>
+    </div>
+    <span id="routeSub">Mumbai CSMT → Madgaon · 588 km · WDP-4D / LHB</span>
   </div>
   <div class="clock">
     <div class="t" id="clock">23:05</div>
@@ -253,16 +387,66 @@ html,body{
   <button id="sndBtn" type="button" aria-pressed="false">♪ SOUND</button>
 </div>
 
+<div class="planner" id="planner" role="dialog" aria-label="Choose Indian Railways Journey">
+  <div class="planner-head">
+    <span>PLAN INDIAN RAILWAYS JOURNEY</span>
+    <button class="planner-close" id="closePlanner" type="button" aria-label="Close">×</button>
+  </div>
+  <div class="planner-grid">
+    <div class="field">
+      <label for="fromInput">FROM STATION / CITY</label>
+      <input id="fromInput" list="cityList" value="Mumbai" placeholder="e.g. Delhi, Chennai, Kashmir">
+    </div>
+    <div class="field">
+      <label for="toInput">TO STATION / CITY</label>
+      <input id="toInput" list="cityList" value="Goa" placeholder="e.g. Kolkata, Kochi, Rajasthan">
+    </div>
+  </div>
+  <datalist id="cityList">
+    <option value="Mumbai">
+    <option value="Goa">
+    <option value="Delhi">
+    <option value="Kashmir">
+    <option value="Rajasthan">
+    <option value="Jaipur">
+    <option value="Jaisalmer">
+    <option value="Chennai">
+    <option value="Kolkata">
+    <option value="Kochi">
+    <option value="Bengaluru">
+    <option value="Hyderabad">
+    <option value="Varanasi">
+    <option value="Darjeeling">
+    <option value="Shimla">
+    <option value="Rameswaram">
+    <option value="Guwahati">
+    <option value="Ahmedabad">
+    <option value="Bhopal">
+    <option value="Patna">
+  </datalist>
+  <div class="planner-actions">
+    <button class="swap-btn" id="swapBtn" type="button" title="Swap From & To">⇄</button>
+    <button class="go-btn" id="launchBtn" type="button">Launch Journey →</button>
+  </div>
+  <div class="presets">
+    <button type="button" data-from="Mumbai" data-to="Goa">Mumbai → Goa</button>
+    <button type="button" data-from="Delhi" data-to="Kashmir">Delhi → Kashmir</button>
+    <button type="button" data-from="Delhi" data-to="Rajasthan">Delhi → Rajasthan</button>
+    <button type="button" data-from="Chennai" data-to="Kolkata">Chennai → Kolkata</button>
+    <button type="button" data-from="Kochi" data-to="Mumbai">Kochi → Mumbai</button>
+    <button type="button" data-from="Kolkata" data-to="Darjeeling">Kolkata → Darjeeling</button>
+  </div>
+</div>
+
 <nav class="rail" id="rail" aria-label="Route chapters"></nav>
 
 <section class="caption">
   <div class="kicker" id="capKicker">01 / 05 · 0 KM</div>
-  <h1 id="capTitle">23:05 · CSMT</h1>
+  <h1 id="capTitle">23:05 · Mumbai CSMT</h1>
   <p id="capBody">Out of Mumbai at 23:05. <b>Eleven hours forty</b> to Madgaon, all of it on one line down the coast.</p>
 </section>
 
 <div class="hint" id="hint">SCROLL TO RIDE ↓</div>
-
 <main class="scroll-track" id="scrollTrack"></main>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
@@ -271,31 +455,104 @@ html,body{
 <script type="module">
 import * as THREE from 'three';
 
-const CHAPTERS = [
-  { nm:"CSMT",      tm:"23:05", km:0,   ttl:"23:05 · CSMT",      cap:"Out of Mumbai at 23:05. <b>Eleven hours forty</b> to Madgaon, all of it on one line down the coast." },
-  { nm:"RATNAGIRI", tm:"05:25", km:349, ttl:"05:25 · Ratnagiri", cap:"Half the line is gone. <b>349 km</b> south, and the Sahyadri horizon starts to lift." },
-  { nm:"KARBUDE",   tm:"07:20", km:460, ttl:"07:20 · Karbude",   cap:"Karbude Tunnel: <b>6.5 km</b> through solid basalt. No sky, no signal, one long breath." },
-  { nm:"PANVAL",    tm:"09:26", km:559, ttl:"09:26 · Panval",    cap:"Panval Nadi Viaduct, <b>64 m</b> above the valley. The highest the line carries you over water." },
-  { nm:"MADGAON",   tm:"10:45", km:588, ttl:"10:45 · Madgaon",   cap:"<b>91 tunnels</b>, <b>2,286 bridges</b>, 588 km. Madgaon, and the morning light is full." }
-];
+// ---- Indian Railways Knowledge Base (Cities, Biomes, Famous Trains) ----
+const CITIES = {
+  mumbai:     { name:"Mumbai CSMT",  code:"CSMT", lat:18.94, lon:72.83, biome:"coast",   mid:"ghats" },
+  goa:        { name:"Madgaon",      code:"MAO",  lat:15.27, lon:73.96, biome:"coast",   mid:"ghats" },
+  delhi:      { name:"New Delhi",    code:"NDLS", lat:28.64, lon:77.22, biome:"plains",  mid:"plains" },
+  kashmir:    { name:"Srinagar",     code:"SINA", lat:34.08, lon:74.79, biome:"snow",    mid:"snow" },
+  katra:      { name:"Katra",        code:"SVDK", lat:32.99, lon:74.93, biome:"snow",    mid:"snow" },
+  shimla:     { name:"Shimla",       code:"SML",  lat:31.10, lon:77.17, biome:"snow",    mid:"snow" },
+  rajasthan:  { name:"Jaisalmer",    code:"JSM",  lat:26.91, lon:70.91, biome:"desert",  mid:"desert" },
+  jaipur:     { name:"Jaipur",       code:"JP",   lat:26.92, lon:75.78, biome:"desert",  mid:"desert" },
+  jodhpur:    { name:"Jodhpur",      code:"JU",   lat:26.28, lon:73.02, biome:"desert",  mid:"desert" },
+  jaisalmer:  { name:"Jaisalmer",    code:"JSM",  lat:26.91, lon:70.91, biome:"desert",  mid:"desert" },
+  chennai:    { name:"Chennai Central",code:"MAS",lat:13.08, lon:80.27, biome:"coast",   mid:"plains" },
+  kolkata:    { name:"Howrah Jn",    code:"HWH",  lat:22.58, lon:88.34, biome:"plains",  mid:"plains" },
+  kochi:      { name:"Ernakulam Jn", code:"ERS",  lat:9.97,  lon:76.29, biome:"coast",   mid:"ghats" },
+  bengaluru:  { name:"KSR Bengaluru",code:"SBC",  lat:12.98, lon:77.57, biome:"ghats",   mid:"ghats" },
+  hyderabad:  { name:"Secunderabad", code:"SC",   lat:17.43, lon:78.50, biome:"ghats",   mid:"plains" },
+  varanasi:   { name:"Varanasi Jn",  code:"BSB",  lat:25.32, lon:82.98, biome:"plains",  mid:"plains" },
+  darjeeling: { name:"New Jalpaiguri",code:"NJP", lat:26.68, lon:88.44, biome:"snow",    mid:"plains" },
+  guwahati:   { name:"Guwahati",     code:"GHY",  lat:26.18, lon:91.75, biome:"ghats",   mid:"plains" },
+  rameswaram: { name:"Rameswaram",   code:"RMM",  lat:9.28,  lon:79.31, biome:"coast",   mid:"coast" },
+  ahmedabad:  { name:"Ahmedabad",    code:"ADI",  lat:23.02, lon:72.60, biome:"desert",  mid:"plains" },
+  bhopal:     { name:"Rani Kamalapati",code:"RKMP",lat:23.23,lon:77.43, biome:"plains",  mid:"plains" },
+  patna:      { name:"Patna Jn",     code:"PNBE", lat:25.60, lon:85.13, biome:"plains",  mid:"plains" }
+};
 
-// Build scroll chapters and right-side navigation rail
-const scrollTrack = document.getElementById('scrollTrack');
-const railEl = document.getElementById('rail');
-const railBtns = [];
-CHAPTERS.forEach((c, i) => {
-  const sec = document.createElement('section');
-  sec.className = 'chapter';
-  scrollTrack.appendChild(sec);
+const FAMOUS_ROUTES = {
+  "mumbai-goa":        { num:"10111", name:"Konkan Kanya Express",  livery:"konkan",  loco:"WDP-4D",  elec:false, dep:"23:05", durMin:700, km:588,  bridge:"Panval Nadi Viaduct", tunnel:"Karbude Tunnel" },
+  "delhi-kashmir":     { num:"22439", name:"Kashmir Vande Bharat",  livery:"vande",   loco:"VB-EMU",  elec:true,  dep:"06:00", durMin:480, km:655,  bridge:"Chenab Arch Bridge",  tunnel:"Pir Panjal Tunnel" },
+  "delhi-rajasthan":   { num:"12465", name:"Marudhar Desert Express",livery:"raj",    loco:"WDP-4D",  elec:false, dep:"17:30", durMin:720, km:780,  bridge:"Chambal River Bridge",tunnel:"Aravalli Cut" },
+  "chennai-kolkata":   { num:"12842", name:"Coromandel Express",    livery:"raj",     loco:"WAP-7",   elec:true,  dep:"07:00", durMin:1560,km:1662, bridge:"Godavari Arch Bridge",tunnel:"Simhachalam Cut" },
+  "kochi-mumbai":      { num:"16346", name:"Netravati Express",     livery:"konkan",  loco:"WDP-4D",  elec:false, dep:"09:15", durMin:1440,km:1360, bridge:"Sharavati Viaduct",   tunnel:"Ratnagiri Tunnel" },
+  "kolkata-darjeeling":{ num:"12343", name:"Darjeeling Mail",       livery:"raj",     loco:"WAP-7",   elec:true,  dep:"22:05", durMin:590, km:565,  bridge:"Farakka Barrage",     tunnel:"Teesta Gorge" },
+  "mumbai-delhi":      { num:"12951", name:"Mumbai Tejas Rajdhani", livery:"raj",     loco:"WAP-7",   elec:true,  dep:"17:00", durMin:930, km:1386, bridge:"Narmada Steel Bridge",tunnel:"Bor Ghat Pass" },
+  "delhi-kolkata":     { num:"12302", name:"Howrah Rajdhani",       livery:"raj",     loco:"WAP-7",   elec:true,  dep:"16:50", durMin:1020,km:1447, bridge:"Yamuna Steel Truss",  tunnel:"Son Nagar Cut" },
+  "delhi-chennai":     { num:"12622", name:"Tamil Nadu Express",    livery:"konkan",  loco:"WAP-7",   elec:true,  dep:"21:05", durMin:1920,km:2182, bridge:"Krishna River Bridge",tunnel:"Vindhya Ghat" }
+};
 
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.innerHTML = `<span class="lbl">${c.nm}</span><span class="dot"></span>`;
-  railEl.appendChild(btn);
-  railBtns.push(btn);
-});
+function resolveCity(raw) {
+  const k = String(raw || "").trim().toLowerCase();
+  if (CITIES[k]) return { key: k, ...CITIES[k] };
+  for (const [ck, cv] of Object.entries(CITIES)) {
+    if (cv.name.toLowerCase().includes(k) || ck.includes(k) || k.includes(ck)) return { key: ck, ...cv };
+  }
+  const clean = (raw || "Bharat Jn").trim();
+  const hash = [...clean].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const biomes = ["plains", "ghats", "coast", "desert", "snow"];
+  return {
+    key: clean.toLowerCase().replace(/[^a-z0-9]/g, ""),
+    name: clean,
+    code: clean.slice(0, 4).toUpperCase(),
+    lat: 12 + (hash % 20),
+    lon: 72 + (hash % 18),
+    biome: biomes[hash % biomes.length],
+    mid: biomes[(hash + 2) % biomes.length]
+  };
+}
 
-// ---- Three.js Scene Setup ----
+function haversineKm(a, b) {
+  const R = 6371, toR = d => d * Math.PI / 180;
+  const dLat = toR(b.lat - a.lat), dLon = toR(b.lon - a.lon);
+  const s = Math.sin(dLat/2)**2 + Math.cos(toR(a.lat))*Math.cos(toR(b.lat))*Math.sin(dLon/2)**2;
+  return Math.max(180, Math.round(2 * R * Math.asin(Math.sqrt(s)) * 1.24));
+}
+
+function buildRoutePlan(fromRaw, toRaw) {
+  const from = resolveCity(fromRaw);
+  const to = resolveCity(toRaw);
+  const pair1 = `${from.key}-${to.key}`, pair2 = `${to.key}-${from.key}`;
+  const preset = FAMOUS_ROUTES[pair1] || FAMOUS_ROUTES[pair2];
+  const km = preset ? preset.km : haversineKm(from, to);
+  const durMin = preset ? preset.durMin : Math.max(240, Math.round(km * 0.92));
+  const dep = preset ? preset.dep : ((from.biome === "coast" || from.biome === "plains") ? "21:30" : "06:15");
+  const num = preset ? preset.num : String(12000 + ((from.name.length * 137 + to.name.length * 293) % 999));
+  const name = preset ? preset.name : `${to.name.split(" ")[0]} Superfast Express`;
+  const elec = preset ? preset.elec : (from.biome !== "desert" && to.biome !== "desert");
+  const loco = preset ? preset.loco : (elec ? "WAP-7" : "WDP-4D");
+  const livery = preset ? preset.livery : (elec ? "raj" : "konkan");
+  const bridge = preset ? preset.bridge : (to.biome === "snow" ? "Gorge Steel Arch Bridge" : "Great River Truss Bridge");
+  const tunnel = preset ? preset.tunnel : (to.biome === "snow" ? "Pir Panjal Bore" : "Sahyadri Rock Tunnel");
+
+  const toM = s => { const [h, m] = s.split(":").map(Number); return h*60+m; };
+  const fmtM = v => { v=((Math.round(v)%1440)+1440)%1440; return `${String(Math.floor(v/60)).padStart(2,'0')}:${String(v%60).padStart(2,'0')}`; };
+  const d0 = toM(dep);
+
+  const midBiome = to.biome === "snow" ? "snow" : (to.biome === "desert" ? "desert" : (from.biome === "coast" || to.biome === "coast" ? "ghats" : "plains"));
+  const chapters = [
+    { nm: from.code, tm: fmtM(d0),                km: 0,                  ttl: `${fmtM(d0)} · ${from.name}`,   cap: `Departing ${from.name} on <b>${num} ${name}</b>. ${km.toLocaleString()} km ahead behind a ${loco}.` },
+    { nm: "CORRIDOR",tm: fmtM(d0 + durMin*0.28),  km: Math.round(km*0.28),ttl: `${fmtM(d0 + durMin*0.28)} · ${midBiome.toUpperCase()} RUN`, cap: `Cruising at 110 km/h into the <b>${midBiome}</b> corridor as the sky shifts.` },
+    { nm: "TUNNEL",  tm: fmtM(d0 + durMin*0.50),  km: Math.round(km*0.50),ttl: `${fmtM(d0 + durMin*0.50)} · ${tunnel}`, cap: `Plunging through <b>${tunnel}</b>. Headlight beams slice the dark rock bore.` },
+    { nm: "BRIDGE",  tm: fmtM(d0 + durMin*0.74),  km: Math.round(km*0.74),ttl: `${fmtM(d0 + durMin*0.74)} · ${bridge}`, cap: `Crossing <b>${bridge}</b> high above the valley water in golden light.` },
+    { nm: to.code,   tm: fmtM(d0 + durMin),       km: km,                 ttl: `${fmtM(d0 + durMin)} · ${to.name}`,   cap: `Rolling into <b>${to.name}</b>. ${km.toLocaleString()} km completed.` }
+  ];
+
+  return { from, to, num, name, livery, loco, elec, km, durMin, dep, bridge, tunnel, midBiome, chapters };
+}
+
+// ---- Three.js Scene & Renderer ----
 const canvas = document.getElementById('webgl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -303,12 +560,11 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.18;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x060913, 0.0065);
-
-const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.2, 1200);
+scene.fog = new THREE.FogExp2(0x060913, 0.0055);
+const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.2, 1300);
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -316,7 +572,7 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// ---- Sky Dome Shader (Midnight -> Pre-Dawn -> Sunrise -> Morning) ----
+// Sky Dome Shader
 const skyUniforms = {
   uTop: { value: new THREE.Color(0x050814) },
   uMid: { value: new THREE.Color(0x10182e) },
@@ -328,359 +584,595 @@ const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide,
   depthWrite: false,
   uniforms: skyUniforms,
-  vertexShader: `
-    varying vec3 vWorld;
-    void main(){
-      vec4 wp = modelMatrix * vec4(position, 1.0);
-      vWorld = wp.xyz;
-      gl_Position = projectionMatrix * viewMatrix * wp;
-    }
-  `,
+  vertexShader: `varying vec3 vWorld; void main(){ vec4 wp = modelMatrix * vec4(position,1.0); vWorld = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
   fragmentShader: `
-    uniform vec3 uTop, uMid, uBot, uSunDir;
-    uniform float uSunGlow;
-    varying vec3 vWorld;
+    uniform vec3 uTop,uMid,uBot,uSunDir; uniform float uSunGlow; varying vec3 vWorld;
     void main(){
       vec3 d = normalize(vWorld);
-      float h = clamp(d.y * 1.4 + 0.08, 0.0, 1.0);
-      vec3 col = mix(uBot, uMid, smoothstep(0.0, 0.38, h));
-      col = mix(col, uTop, smoothstep(0.38, 0.95, h));
-      float sunAmt = max(dot(d, normalize(uSunDir)), 0.0);
-      col += vec3(1.0, 0.72, 0.42) * pow(sunAmt, 12.0) * 0.65 * uSunGlow;
-      col += vec3(1.0, 0.92, 0.78) * pow(sunAmt, 96.0) * 1.1 * uSunGlow;
-      gl_FragColor = vec4(col, 1.0);
+      float h = clamp(d.y*1.4+0.08,0.0,1.0);
+      vec3 col = mix(uBot,uMid,smoothstep(0.0,0.38,h));
+      col = mix(col,uTop,smoothstep(0.38,0.95,h));
+      float sunAmt = max(dot(d,normalize(uSunDir)),0.0);
+      col += vec3(1.0,0.72,0.42)*pow(sunAmt,12.0)*0.65*uSunGlow;
+      col += vec3(1.0,0.92,0.78)*pow(sunAmt,96.0)*1.15*uSunGlow;
+      gl_FragColor = vec4(col,1.0);
     }
   `
 });
-scene.add(new THREE.Mesh(new THREE.SphereGeometry(850, 32, 20), skyMat));
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), skyMat));
 
-// Starfield
+// Starfield + Weather Particles (Rain / Snow)
 const starCount = 1100;
 const starPos = new Float32Array(starCount * 3);
 for (let i = 0; i < starCount; i++) {
-  const theta = Math.random() * Math.PI * 2;
-  const phi = Math.acos(0.15 + Math.random() * 0.85);
-  const r = 720;
-  starPos[i*3]   = r * Math.sin(phi) * Math.cos(theta);
-  starPos[i*3+1] = r * Math.cos(phi);
-  starPos[i*3+2] = r * Math.sin(phi) * Math.sin(theta);
+  const th = Math.random() * Math.PI * 2, ph = Math.acos(0.12 + Math.random() * 0.88), r = 740;
+  starPos[i*3] = r * Math.sin(ph) * Math.cos(th);
+  starPos[i*3+1] = r * Math.cos(ph);
+  starPos[i*3+2] = r * Math.sin(ph) * Math.sin(th);
 }
 const starGeo = new THREE.BufferGeometry();
 starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
 const starMat = new THREE.PointsMaterial({ color: 0xe6efff, size: 1.8, transparent: true, opacity: 0.85, fog: false });
 scene.add(new THREE.Points(starGeo, starMat));
 
-// ---- Lighting ----
-const hemiLight = new THREE.HemisphereLight(0x28385a, 0x0c1018, 0.65);
-scene.add(hemiLight);
+const weatherCount = 700;
+const weatherPos = new Float32Array(weatherCount * 3);
+for (let i = 0; i < weatherCount; i++) {
+  weatherPos[i*3]   = (Math.random() - 0.5) * 90;
+  weatherPos[i*3+1] = Math.random() * 40;
+  weatherPos[i*3+2] = (Math.random() - 0.5) * 90;
+}
+const weatherGeo = new THREE.BufferGeometry();
+weatherGeo.setAttribute('position', new THREE.BufferAttribute(weatherPos, 3));
+const weatherMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.25, transparent: true, opacity: 0 });
+const weatherPoints = new THREE.Points(weatherGeo, weatherMat);
+scene.add(weatherPoints);
 
-const sunLight = new THREE.DirectionalLight(0xffb470, 0.2);
-sunLight.position.set(60, 15, -140);
+// Lights
+const hemiLight = new THREE.HemisphereLight(0x344a72, 0x101620, 0.75);
+scene.add(hemiLight);
+const sunLight = new THREE.DirectionalLight(0xffb878, 0.3);
+sunLight.position.set(60, 20, -140);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(1024, 1024);
 scene.add(sunLight);
 
-// ---- 3D Track Spline (1,080 units winding through coast, tunnel, viaduct, Madgaon) ----
-const TRACK_Z_HALF = 540;
-const pts = [];
-const N_PTS = 80;
-for (let i = 0; i <= N_PTS; i++) {
-  const u = i / N_PTS;
-  const z = TRACK_Z_HALF - u * (TRACK_Z_HALF * 2);
-  const x = Math.sin(u * Math.PI * 3.0) * 34 + Math.cos(u * Math.PI * 1.4) * 14;
-  const y = Math.sin(u * Math.PI * 2.5) * 1.6;
-  pts.push(new THREE.Vector3(x, y, z));
+// ---- Crisp CanvasTexture Generator for Indian Railways Nameboards & Plates ----
+function makePlateTexture(text, bg, fg, w = 256, h = 64) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const cx = c.getContext('2d');
+  cx.fillStyle = bg; cx.fillRect(0, 0, w, h);
+  cx.strokeStyle = fg; cx.lineWidth = 3; cx.strokeRect(4, 4, w - 8, h - 8);
+  cx.fillStyle = fg; cx.font = 'bold 26px ui-monospace, monospace';
+  cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.fillText(text, w / 2, h / 2 + 1);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
-const trackCurve = new THREE.CatmullRomCurve3(pts);
-const totalTrackLen = trackCurve.getLength();
 
-// Shared terrain height sampler (keeps a wide, clear camera corridor along the track)
-function sampleTerrainY(vx, vz) {
-  const u = THREE.MathUtils.clamp((TRACK_Z_HALF - vz) / (TRACK_Z_HALF * 2), 0, 1);
-  const trackPt = trackCurve.getPointAt(u);
-  const dx = vx - trackPt.x;
-  const distToTrack = Math.abs(dx);
-  const valleyMask = THREE.MathUtils.smoothstep(u, 0.63, 0.69) * (1 - THREE.MathUtils.smoothstep(u, 0.80, 0.86));
-  const tunnelMask = THREE.MathUtils.smoothstep(u, 0.42, 0.46) * (1 - THREE.MathUtils.smoothstep(u, 0.54, 0.58));
+// ---- Dynamic World Group (Rebuilt cleanly on Route Change) ----
+let worldGroup = new THREE.Group();
+scene.add(worldGroup);
 
-  let h = trackPt.y - 0.65;
-  const ridge = Math.sin(vx * 0.035 + vz * 0.024) * 7.5 + Math.cos(vx * 0.07 - vz * 0.03) * 4.0;
-  // Keep a wide 26-unit clear corridor around the track so hills never block the camera
-  if (distToTrack > 26) {
-    h += Math.min(36, (distToTrack - 26) * 0.28) + Math.max(0, ridge);
-  } else if (distToTrack > 5.0 && valleyMask < 0.2) {
-    h += Math.max(0, (distToTrack - 5.0) * 0.04);
+let trackCurve = null, totalTrackLen = 1, wheels = [], trainCars = [], currentPlan = null;
+let sampleTerrainYFn = () => 0;
+
+function buildWorld(plan) {
+  currentPlan = plan;
+  scene.remove(worldGroup);
+  worldGroup = new THREE.Group();
+  scene.add(worldGroup);
+  wheels = [];
+  trainCars = [];
+
+  // 1. Track Spline (1,120 units)
+  const TRACK_Z_HALF = 560;
+  const pts = [];
+  const N_PTS = 84;
+  for (let i = 0; i <= N_PTS; i++) {
+    const u = i / N_PTS;
+    const z = TRACK_Z_HALF - u * (TRACK_Z_HALF * 2);
+    const x = Math.sin(u * Math.PI * 3.0) * 34 + Math.cos(u * Math.PI * 1.4) * 14;
+    const y = Math.sin(u * Math.PI * 2.5) * 1.5;
+    pts.push(new THREE.Vector3(x, y, z));
   }
-  h -= valleyMask * 17.5;
-  if (tunnelMask > 0.05 && distToTrack > 5.6) {
-    h += tunnelMask * Math.min(18, (distToTrack - 5.6) * 1.1);
+  trackCurve = new THREE.CatmullRomCurve3(pts);
+  totalTrackLen = trackCurve.getLength();
+
+  // 2. Biome-aware Terrain (with guaranteed 26-unit camera corridor)
+  const biomeAt = (u) => u < 0.35 ? plan.from.biome : (u < 0.72 ? plan.midBiome : plan.to.biome);
+  const biomeColors = {
+    coast:  [new THREE.Color(0x183028), new THREE.Color(0x2a3d34)],
+    ghats:  [new THREE.Color(0x162b20), new THREE.Color(0x262c34)],
+    plains: [new THREE.Color(0x263520), new THREE.Color(0x3a4228)],
+    desert: [new THREE.Color(0x6e4e2e), new THREE.Color(0x9a6d3e)],
+    snow:   [new THREE.Color(0x283444), new THREE.Color(0xdbe6f2)]
+  };
+
+  sampleTerrainYFn = function(vx, vz) {
+    const u = THREE.MathUtils.clamp((TRACK_Z_HALF - vz) / (TRACK_Z_HALF * 2), 0, 1);
+    const trackPt = trackCurve.getPointAt(u);
+    const dist = Math.abs(vx - trackPt.x);
+    const valleyMask = THREE.MathUtils.smoothstep(u, 0.63, 0.69) * (1 - THREE.MathUtils.smoothstep(u, 0.80, 0.86));
+    const tunnelMask = THREE.MathUtils.smoothstep(u, 0.42, 0.46) * (1 - THREE.MathUtils.smoothstep(u, 0.54, 0.58));
+    const bm = biomeAt(u);
+
+    let h = trackPt.y - 0.65;
+    const amp = bm === "snow" ? 13 : (bm === "desert" ? 5.5 : 8);
+    const ridge = Math.sin(vx * 0.036 + vz * 0.025) * amp + Math.cos(vx * 0.075 - vz * 0.032) * (amp * 0.55);
+    if (dist > 26) {
+      h += Math.min(bm === "snow" ? 52 : 34, (dist - 26) * (bm === "snow" ? 0.42 : 0.26)) + Math.max(0, ridge);
+    } else if (dist > 5.2 && valleyMask < 0.2) {
+      h += Math.max(0, (dist - 5.2) * 0.04);
+    }
+    h -= valleyMask * 18.0;
+    if (tunnelMask > 0.05 && dist > 5.8) {
+      h += tunnelMask * Math.min(20, (dist - 5.8) * 1.1);
+    }
+    if (dist < 4.5 && valleyMask < 0.2) h = trackPt.y - 0.55;
+    return h;
+  };
+
+  const terrainGeo = new THREE.PlaneGeometry(540, 1240, 110, 240);
+  terrainGeo.rotateX(-Math.PI / 2);
+  const tPos = terrainGeo.attributes.position;
+  const tCol = new Float32Array(tPos.count * 3);
+  for (let i = 0; i < tPos.count; i++) {
+    const vx = tPos.getX(i), vz = tPos.getZ(i);
+    const h = sampleTerrainYFn(vx, vz);
+    tPos.setY(i, h);
+    const u = THREE.MathUtils.clamp((TRACK_Z_HALF - vz) / (TRACK_Z_HALF * 2), 0, 1);
+    const [cLow, cHigh] = biomeColors[biomeAt(u)] || biomeColors.plains;
+    const col = cLow.clone().lerp(cHigh, THREE.MathUtils.clamp((h - 1) / 18, 0, 1));
+    tCol[i*3] = col.r; tCol[i*3+1] = col.g; tCol[i*3+2] = col.b;
   }
-  if (distToTrack < 4.5 && valleyMask < 0.2) h = trackPt.y - 0.55;
-  return h;
-}
+  terrainGeo.setAttribute('color', new THREE.BufferAttribute(tCol, 3));
+  terrainGeo.computeVertexNormals();
+  const terrain = new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0.04 }));
+  terrain.receiveShadow = true;
+  worldGroup.add(terrain);
 
-const terrainGeo = new THREE.PlaneGeometry(520, 1220, 110, 240);
-terrainGeo.rotateX(-Math.PI / 2);
-const tPos = terrainGeo.attributes.position;
-const tCol = new Float32Array(tPos.count * 3);
-const cHill = new THREE.Color(0x16231f);
-const cRock = new THREE.Color(0x1e242e);
-for (let i = 0; i < tPos.count; i++) {
-  const vx = tPos.getX(i), vz = tPos.getZ(i);
-  const h = sampleTerrainY(vx, vz);
-  tPos.setY(i, h);
-  const col = cHill.clone().lerp(cRock, THREE.MathUtils.clamp((h - 2) / 18, 0, 1));
-  tCol[i*3] = col.r; tCol[i*3+1] = col.g; tCol[i*3+2] = col.b;
-}
-terrainGeo.setAttribute('color', new THREE.BufferAttribute(tCol, 3));
-terrainGeo.computeVertexNormals();
-const terrain = new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0.05 }));
-terrain.receiveShadow = true;
-scene.add(terrain);
-
-// Shimmering Panval Nadi river below the viaduct (u ~ 0.74 -> z ~ -260)
-const riverGeo = new THREE.PlaneGeometry(420, 240);
-riverGeo.rotateX(-Math.PI / 2);
-const riverMat = new THREE.MeshStandardMaterial({ color: 0x16384a, roughness: 0.16, metalness: 0.80 });
-const river = new THREE.Mesh(riverGeo, riverMat);
-river.position.set(0, -12.5, -260);
-scene.add(river);
-
-// Instanced Sleepers + Steel Rails + Catenary Masts
-const sleeperCount = 1300;
-const sleeperGeo = new THREE.BoxGeometry(2.4, 0.14, 0.28);
-const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x262930, roughness: 0.9 });
-const sleepers = new THREE.InstancedMesh(sleeperGeo, sleeperMat, sleeperCount);
-const dummy = new THREE.Object3D();
-for (let i = 0; i < sleeperCount; i++) {
-  const u = i / (sleeperCount - 1);
-  const pt = trackCurve.getPointAt(u);
-  const tan = trackCurve.getTangentAt(u);
-  dummy.position.copy(pt).add(new THREE.Vector3(0, -0.1, 0));
-  dummy.lookAt(pt.clone().add(tan));
-  dummy.updateMatrix();
-  sleepers.setMatrixAt(i, dummy.matrix);
-}
-scene.add(sleepers);
-
-function buildRail(offsetX) {
-  const rPts = [];
-  for (let i = 0; i <= 520; i++) {
-    const u = i / 520;
-    const pt = trackCurve.getPointAt(u);
-    const tan = trackCurve.getTangentAt(u);
-    const side = new THREE.Vector3().crossVectors(tan, new THREE.Vector3(0, 1, 0)).normalize();
-    rPts.push(pt.clone().addScaledVector(side, offsetX));
-  }
-  const rCurve = new THREE.CatmullRomCurve3(rPts);
-  const mesh = new THREE.Mesh(
-    new THREE.TubeGeometry(rCurve, 520, 0.06, 6, false),
-    new THREE.MeshStandardMaterial({ color: 0x9aa6b8, metalness: 0.85, roughness: 0.25 })
+  // River / Gorge Water under Bridge (u ~ 0.74 -> z ~ -270)
+  const river = new THREE.Mesh(
+    new THREE.PlaneGeometry(440, 240).rotateX(-Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: plan.to.biome === "snow" ? 0x1d4e66 : 0x173e52, roughness: 0.16, metalness: 0.80 })
   );
-  scene.add(mesh);
-}
-buildRail(-0.72);
-buildRail(0.72);
+  river.position.set(0, -13.0, -270);
+  worldGroup.add(river);
 
-// Catenary masts & contact wire
-const mastCount = 110;
-const mastGeo = new THREE.BoxGeometry(0.16, 4.6, 0.16);
-const mastMat = new THREE.MeshStandardMaterial({ color: 0x2b3340, metalness: 0.6, roughness: 0.5 });
-const masts = new THREE.InstancedMesh(mastGeo, mastMat, mastCount);
-const wirePts = [];
-for (let i = 0; i < mastCount; i++) {
-  const u = i / (mastCount - 1);
-  const pt = trackCurve.getPointAt(u);
-  const tan = trackCurve.getTangentAt(u);
-  const side = new THREE.Vector3().crossVectors(tan, new THREE.Vector3(0, 1, 0)).normalize();
-  dummy.position.copy(pt).addScaledVector(side, 2.4).add(new THREE.Vector3(0, 2.1, 0));
-  dummy.lookAt(dummy.position.clone().add(tan));
-  dummy.updateMatrix();
-  masts.setMatrixAt(i, dummy.matrix);
-  wirePts.push(pt.clone().add(new THREE.Vector3(0, 3.85, 0)));
-}
-scene.add(masts);
-scene.add(new THREE.Mesh(
-  new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wirePts), 360, 0.025, 4, false),
-  new THREE.MeshBasicMaterial({ color: 0x566478 })
-));
-
-// Panval Nadi Viaduct Piers (u = 0.65..0.83)
-const pierMat = new THREE.MeshStandardMaterial({ color: 0x383d46, roughness: 0.85 });
-for (let u = 0.65; u <= 0.83; u += 0.015) {
-  const pt = trackCurve.getPointAt(u);
-  const pier = new THREE.Mesh(new THREE.BoxGeometry(2.2, 18, 1.5), pierMat);
-  pier.position.set(pt.x, pt.y - 9.2, pt.z);
-  scene.add(pier);
-}
-
-// Karbude Tunnel Bore (u = 0.44..0.56) — wide 5.0-unit radius so camera flies cleanly inside
-const tunnelLampMat = new THREE.MeshBasicMaterial({ color: 0xffb866 });
-for (let u = 0.44; u <= 0.56; u += 0.004) {
-  const pt = trackCurve.getPointAt(u);
-  const tan = trackCurve.getTangentAt(u);
-  const arch = new THREE.Mesh(
-    new THREE.TorusGeometry(5.0, 0.55, 8, 18, Math.PI),
-    new THREE.MeshStandardMaterial({ color: 0x161920, roughness: 0.95 })
+  // 3. Sleepers, Ballast & Twin Steel Rails
+  const dummy = new THREE.Object3D();
+  const sleeperCount = 1350;
+  const sleepers = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(2.5, 0.14, 0.28),
+    new THREE.MeshStandardMaterial({ color: 0x262930, roughness: 0.9 }),
+    sleeperCount
   );
-  arch.position.copy(pt).add(new THREE.Vector3(0, 0.5, 0));
-  arch.lookAt(pt.clone().add(tan).add(new THREE.Vector3(0, 0.5, 0)));
-  scene.add(arch);
-  if (Math.round(u * 1000) % 16 === 0) {
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), tunnelLampMat);
-    bulb.position.copy(pt).add(new THREE.Vector3(0, 4.7, 0));
-    scene.add(bulb);
+  for (let i = 0; i < sleeperCount; i++) {
+    const u = i / (sleeperCount - 1), pt = trackCurve.getPointAt(u), tan = trackCurve.getTangentAt(u);
+    dummy.position.copy(pt).add(new THREE.Vector3(0, -0.1, 0));
+    dummy.lookAt(pt.clone().add(tan));
+    dummy.updateMatrix();
+    sleepers.setMatrixAt(i, dummy.matrix);
   }
-}
+  worldGroup.add(sleepers);
 
-// ---- 3D Konkan Kanya Express Consist (1 Locomotive + 5 Coaches) ----
-const matLocoBody = new THREE.MeshStandardMaterial({ color: 0x1d3557, metalness: 0.45, roughness: 0.38 });
-const matCoachBody = new THREE.MeshStandardMaterial({ color: 0x1b304d, metalness: 0.42, roughness: 0.4 });
-const matStripeCream = new THREE.MeshStandardMaterial({ color: 0xebe6da, roughness: 0.5 });
-const matStripeAmber = new THREE.MeshStandardMaterial({ color: 0xf49d37, roughness: 0.4 });
-const matRoof = new THREE.MeshStandardMaterial({ color: 0x455264, metalness: 0.55, roughness: 0.45 });
-const matDark = new THREE.MeshStandardMaterial({ color: 0x11151d, roughness: 0.75 });
-const matWindow = new THREE.MeshStandardMaterial({ color: 0x182436, emissive: 0xffb35c, emissiveIntensity: 1.15, roughness: 0.2 });
+  for (const offsetX of [-0.75, 0.75]) {
+    const rPts = [];
+    for (let i = 0; i <= 520; i++) {
+      const u = i / 520, pt = trackCurve.getPointAt(u), tan = trackCurve.getTangentAt(u);
+      const side = new THREE.Vector3().crossVectors(tan, new THREE.Vector3(0, 1, 0)).normalize();
+      rPts.push(pt.clone().addScaledVector(side, offsetX));
+    }
+    worldGroup.add(new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rPts), 520, 0.065, 6, false),
+      new THREE.MeshStandardMaterial({ color: 0xb0bccd, metalness: 0.88, roughness: 0.22 })
+    ));
+  }
 
-const wheels = [];
-function createBogie(zPos) {
-  const g = new THREE.Group();
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.26, 2.5), matDark);
-  frame.position.y = 0.38;
-  g.add(frame);
-  for (const dz of [-0.85, 0.85]) {
-    for (const dx of [-0.72, 0.72]) {
-      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.14, 16), matRoof);
-      w.rotation.z = Math.PI / 2;
-      w.position.set(dx, 0.28, dz);
-      g.add(w);
-      wheels.push(w);
+  // 4. Electric Catenary Masts & Wires (for electrified routes)
+  if (plan.elec) {
+    const mastCount = 110;
+    const masts = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(0.16, 4.7, 0.16),
+      new THREE.MeshStandardMaterial({ color: 0x2e3744, metalness: 0.65, roughness: 0.45 }),
+      mastCount
+    );
+    const wirePts = [];
+    for (let i = 0; i < mastCount; i++) {
+      const u = i / (mastCount - 1), pt = trackCurve.getPointAt(u), tan = trackCurve.getTangentAt(u);
+      const side = new THREE.Vector3().crossVectors(tan, new THREE.Vector3(0, 1, 0)).normalize();
+      dummy.position.copy(pt).addScaledVector(side, 2.5).add(new THREE.Vector3(0, 2.15, 0));
+      dummy.lookAt(dummy.position.clone().add(tan));
+      dummy.updateMatrix();
+      masts.setMatrixAt(i, dummy.matrix);
+      wirePts.push(pt.clone().add(new THREE.Vector3(0, 3.92, 0)));
+    }
+    worldGroup.add(masts);
+    worldGroup.add(new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wirePts), 360, 0.025, 4, false),
+      new THREE.MeshBasicMaterial({ color: 0x627288 })
+    ));
+  }
+
+  // 5. Bridge Setpiece (u = 0.65..0.83) — Steel Truss / Chenab Arch / Concrete Viaduct
+  const pierMat = new THREE.MeshStandardMaterial({ color: 0x3b414b, roughness: 0.82 });
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0x6e7c8f, metalness: 0.72, roughness: 0.35 });
+  for (let u = 0.65; u <= 0.83; u += 0.015) {
+    const pt = trackCurve.getPointAt(u), tan = trackCurve.getTangentAt(u);
+    const pier = new THREE.Mesh(new THREE.BoxGeometry(2.4, 18, 1.5), pierMat);
+    pier.position.set(pt.x, pt.y - 9.2, pt.z);
+    pier.lookAt(pt.x + tan.x, pt.y - 9.2, pt.z + tan.z);
+    worldGroup.add(pier);
+
+    if (plan.to.biome === "plains" || plan.to.biome === "snow") {
+      // Iconic Indian Railways steel truss bridge ribs
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.4, 0.25), steelMat);
+      frame.position.copy(pt).add(new THREE.Vector3(0, 1.8, 0));
+      frame.lookAt(pt.clone().add(tan).add(new THREE.Vector3(0, 1.8, 0)));
+      worldGroup.add(frame);
     }
   }
-  g.position.z = zPos;
-  return g;
+
+  // 6. Tunnel Bore (u = 0.44..0.56)
+  const lampMat = new THREE.MeshBasicMaterial({ color: 0xffb866 });
+  for (let u = 0.44; u <= 0.56; u += 0.004) {
+    const pt = trackCurve.getPointAt(u), tan = trackCurve.getTangentAt(u);
+    const arch = new THREE.Mesh(
+      new THREE.TorusGeometry(5.1, 0.55, 8, 18, Math.PI),
+      new THREE.MeshStandardMaterial({ color: 0x171a22, roughness: 0.95 })
+    );
+    arch.position.copy(pt).add(new THREE.Vector3(0, 0.5, 0));
+    arch.lookAt(pt.clone().add(tan).add(new THREE.Vector3(0, 0.5, 0)));
+    worldGroup.add(arch);
+    if (Math.round(u * 1000) % 16 === 0) {
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), lampMat);
+      bulb.position.copy(pt).add(new THREE.Vector3(0, 4.8, 0));
+      worldGroup.add(bulb);
+    }
+  }
+
+  // 7. Biome Props (Palms / Pines / Desert Dunes/Mesas outside camera corridor)
+  const propCount = 120;
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3a2a1d, roughness: 0.9 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: plan.to.biome === "snow" ? 0x1d3b2f : 0x244a2a, roughness: 0.85 });
+  const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.18, 0.3, 6.0, 6), trunkMat, propCount);
+  const crowns = new THREE.InstancedMesh(new THREE.ConeGeometry(2.1, 5.2, 7), leafMat, propCount);
+  for (let i = 0; i < propCount; i++) {
+    const u = (i / propCount);
+    const pt = trackCurve.getPointAt(u);
+    const sideSign = i % 2 === 0 ? -1 : 1;
+    const dist = sideSign < 0 ? -(18 + (i * 7) % 28) : (27 + (i * 11) % 34);
+    const px = pt.x + dist, pz = pt.z;
+    const py = sampleTerrainYFn(px, pz);
+    dummy.position.set(px, py + 2.8, pz);
+    dummy.rotation.set(0, i * 1.1, 0);
+    dummy.updateMatrix();
+    trunks.setMatrixAt(i, dummy.matrix);
+    dummy.position.set(px, py + 6.4, pz);
+    dummy.updateMatrix();
+    crowns.setMatrixAt(i, dummy.matrix);
+  }
+  if (plan.to.biome !== "desert") {
+    worldGroup.add(trunks);
+    worldGroup.add(crowns);
+  }
+
+  // 8. 1000% Detailed Indian Railways Rolling Stock (1 Locomotive + 6 LHB Coaches)
+  const liveries = {
+    raj:    { main: 0x8e1b22, band: 0x262930, stripe: 0xd9dce2, accent: 0xf4b942 },
+    konkan: { main: 0x18345e, band: 0x10223d, stripe: 0xefe9db, accent: 0xf28c28 },
+    vande:  { main: 0xeaf0f6, band: 0x1a2639, stripe: 0xf27d24, accent: 0x1e56a0 }
+  };
+  const liv = liveries[plan.livery] || liveries.konkan;
+
+  const matLoco = new THREE.MeshStandardMaterial({ color: liv.main, metalness: 0.42, roughness: 0.35 });
+  const matCoach = new THREE.MeshStandardMaterial({ color: liv.main, metalness: 0.38, roughness: 0.38 });
+  const matBand = new THREE.MeshStandardMaterial({ color: liv.band, metalness: 0.35, roughness: 0.42 });
+  const matStripe = new THREE.MeshStandardMaterial({ color: liv.stripe, roughness: 0.45 });
+  const matAccent = new THREE.MeshStandardMaterial({ color: liv.accent, roughness: 0.4 });
+  const matRoof = new THREE.MeshStandardMaterial({ color: 0x525d6e, metalness: 0.58, roughness: 0.42 });
+  const matDark = new THREE.MeshStandardMaterial({ color: 0x10141c, roughness: 0.78 });
+  const matHazard = new THREE.MeshStandardMaterial({ color: 0xf5b82e, roughness: 0.5 });
+  const matWindow = new THREE.MeshStandardMaterial({ color: 0x152234, emissive: 0xffb35c, emissiveIntensity: 1.2, roughness: 0.18 });
+  const matDoor = new THREE.MeshStandardMaterial({ color: liv.band, metalness: 0.45, roughness: 0.35 });
+
+  const numPlateTex = makePlateTexture(`${plan.loco} · ${plan.num}`, '#11151d', '#ffb463', 256, 64);
+  const destBoardTex = makePlateTexture(`${plan.num} ${plan.from.code} → ${plan.to.code}`, '#f2ede2', '#182436', 320, 64);
+
+  function createDetailedBogie(zPos, axles = 2) {
+    const g = new THREE.Group();
+    const span = (axles - 1) * 1.45;
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.28, span + 1.0), matDark);
+    frame.position.y = 0.40;
+    g.add(frame);
+    // Secondary air-spring bolster
+    const bolster = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.22, 0.75), matRoof);
+    bolster.position.y = 0.54;
+    g.add(bolster);
+
+    for (let i = 0; i < axles; i++) {
+      const dz = (i - (axles - 1) * 0.5) * 1.45;
+      // Axle shaft + primary coil springs
+      const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.56, 8), matDark);
+      axle.rotation.z = Math.PI / 2;
+      axle.position.set(0, 0.30, dz);
+      g.add(axle);
+      for (const dx of [-0.74, 0.74]) {
+        const w = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.14, 18), matRoof);
+        w.rotation.z = Math.PI / 2;
+        w.position.set(dx, 0.30, dz);
+        g.add(w);
+        wheels.push(w);
+        // Wheel hub & axle box
+        const box = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.24, 0.26), matHazard);
+        box.position.set(dx * 1.14, 0.34, dz);
+        g.add(box);
+      }
+    }
+    g.position.z = zPos;
+    return g;
+  }
+
+  function createIndianLocomotive() {
+    const g = new THREE.Group();
+    // Underframe chassis + fuel/transformer tank
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.28, 10.0), matDark);
+    chassis.position.y = 0.72;
+    g.add(chassis);
+    const tank = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.52, 3.6), matDark);
+    tank.position.y = 0.42;
+    g.add(tank);
+
+    // Main locomotive body shell
+    const body = new THREE.Mesh(new THREE.BoxGeometry(2.22, 2.08, 8.8), matLoco);
+    body.position.y = 1.80;
+    body.castShadow = true;
+    g.add(body);
+
+    // Bold livery waist stripe + accent band
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.22, 8.84), matStripe);
+    stripe.position.y = 1.24;
+    g.add(stripe);
+    const accent = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.14, 8.84), matAccent);
+    accent.position.y = 1.44;
+    g.add(accent);
+
+    // Side cooling louvers & dynamic brake grilles
+    for (let i = -2; i <= 2; i++) {
+      const grille = new THREE.Mesh(new THREE.BoxGeometry(2.25, 0.68, 0.95), matBand);
+      grille.position.set(0, 2.08, i * 1.32);
+      g.add(grille);
+    }
+
+    // Numberplates on both sides
+    const plateMat = new THREE.MeshBasicMaterial({ map: numPlateTex });
+    for (const sx of [-1.13, 1.13]) {
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 0.36), plateMat);
+      pl.position.set(sx, 1.25, -2.6);
+      pl.rotation.y = sx > 0 ? Math.PI / 2 : -Math.PI / 2;
+      g.add(pl);
+    }
+
+    // Aerodynamic sloped front cab + twin windshields + hazard cowcatcher
+    const nose = new THREE.Mesh(new THREE.BoxGeometry(2.14, 1.65, 1.8), matLoco);
+    nose.position.set(0, 1.50, -4.9);
+    nose.rotation.x = 0.24;
+    g.add(nose);
+
+    const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.56, 0.22), matWindow);
+    windshield.position.set(0, 2.22, -4.55);
+    windshield.rotation.x = -0.26;
+    g.add(windshield);
+
+    // Yellow/Black hazard cattle-guard / snowplough skirt
+    const skirt = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.42, 0.85), matHazard);
+    skirt.position.set(0, 0.36, -5.35);
+    skirt.rotation.x = 0.35;
+    g.add(skirt);
+
+    // Roof + dynamic brake humps + 25kV insulators & articulated pantographs (or diesel exhaust)
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.22, 8.6), matRoof);
+    roof.position.y = 2.92;
+    g.add(roof);
+    if (plan.elec) {
+      for (const pz of [-2.4, 2.4]) {
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.14, 1.05), matDark);
+        base.position.set(0, 3.08, pz);
+        g.add(base);
+        const arm1 = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.85, 0.10), matAccent);
+        arm1.position.set(0, 3.45, pz - 0.18);
+        arm1.rotation.x = 0.42;
+        g.add(arm1);
+        const arm2 = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.85, 0.10), matAccent);
+        arm2.position.set(0, 3.45, pz + 0.18);
+        arm2.rotation.x = -0.42;
+        g.add(arm2);
+        const pan = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.08, 0.28), matRoof);
+        pan.position.set(0, 3.84, pz);
+        g.add(pan);
+      }
+    } else {
+      const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.45, 10), matDark);
+      exhaust.position.set(0, 3.18, 0.6);
+      g.add(exhaust);
+    }
+
+    // Twin Marker Lamps + High-intensity Headlamp + SpotLight
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.20, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfff6dc }));
+    lamp.position.set(0, 1.42, -5.65);
+    g.add(lamp);
+    for (const mx of [-0.72, 0.72]) {
+      const mk = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffe4a8 }));
+      mk.position.set(mx, 0.92, -5.58);
+      g.add(mk);
+    }
+    const spot = new THREE.SpotLight(0xffe9ba, 42, 95, 0.42, 0.55, 1.25);
+    spot.position.set(0, 1.50, -5.5);
+    const targetObj = new THREE.Object3D();
+    targetObj.position.set(0, 0.2, -38);
+    g.add(targetObj);
+    spot.target = targetObj;
+    g.add(spot);
+
+    // 3-axle Co-Co Bogies + rear coupler
+    g.add(createDetailedBogie(-3.0, 3));
+    g.add(createDetailedBogie(3.0, 3));
+    const rearCoupler = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.36, 0.70), matDark);
+    rearCoupler.position.set(0, 0.92, 4.58);
+    g.add(rearCoupler);
+    g.userData.spot = spot;
+    return g;
+  }
+
+  function createDetailedLHBCoach(isTail, coachLabel) {
+    const g = new THREE.Group();
+    // Underframe chassis + battery boxes & bio-toilet tanks
+    const under = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.24, 10.2), matDark);
+    under.position.y = 0.72;
+    g.add(under);
+    for (const tz of [-1.4, 0.1, 1.5]) {
+      const box = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.38, 1.15), matDark);
+      box.position.set(0, 0.46, tz);
+      g.add(box);
+    }
+
+    // Main LHB coach body
+    const body = new THREE.Mesh(new THREE.BoxGeometry(2.14, 2.08, 10.2), matCoach);
+    body.position.y = 1.78;
+    body.castShadow = true;
+    g.add(body);
+
+    // Dark window band + cream/accent livery stripes
+    const band = new THREE.Mesh(new THREE.BoxGeometry(2.155, 0.76, 10.21), matBand);
+    band.position.y = 1.92;
+    g.add(band);
+    const s1 = new THREE.Mesh(new THREE.BoxGeometry(2.17, 0.15, 10.22), matStripe);
+    s1.position.y = 1.18;
+    g.add(s1);
+    const s2 = new THREE.Mesh(new THREE.BoxGeometry(2.17, 0.08, 10.22), matAccent);
+    s2.position.y = 1.03;
+    g.add(s2);
+
+    // Roof + twin RMPU AC pods
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.24, 10.0), matRoof);
+    roof.position.y = 2.90;
+    g.add(roof);
+    for (const dz of [-2.8, 2.8]) {
+      const hvac = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.24, 1.7), matRoof);
+      hvac.position.set(0, 3.10, dz);
+      g.add(hvac);
+    }
+
+    // Double plug doors at both ends + destination board
+    const boardMat = new THREE.MeshBasicMaterial({ map: destBoardTex });
+    for (const dz of [-4.45, 4.45]) {
+      const door = new THREE.Mesh(new THREE.BoxGeometry(2.165, 1.76, 0.78), matDoor);
+      door.position.set(0, 1.66, dz);
+      g.add(door);
+      const doorWin = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.56, 0.26), matWindow);
+      doorWin.position.set(0, 1.96, dz);
+      g.add(doorWin);
+    }
+    for (const sx of [-1.09, 1.09]) {
+      const bd = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.27), boardMat);
+      bd.position.set(sx, 1.38, 0);
+      bd.rotation.y = sx > 0 ? Math.PI / 2 : -Math.PI / 2;
+      g.add(bd);
+    }
+
+    // 7 Recessed lit passenger windows with mullions
+    for (let i = -3; i <= 3; i++) {
+      const win = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.56, 0.88), matWindow);
+      win.position.set(0, 1.92, i * 1.12);
+      g.add(win);
+    }
+
+    // Ribbed accordion vestibule gangways locking coaches together
+    for (const dz of [-5.22, 5.22]) {
+      if (isTail && dz > 0) continue;
+      const gangway = new THREE.Mesh(new THREE.BoxGeometry(1.42, 1.84, 0.50), matDark);
+      gangway.position.set(0, 1.74, dz);
+      g.add(gangway);
+    }
+
+    if (isTail) {
+      // Iconic Indian Railways red 'X' / tail lamp
+      const tail = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), new THREE.MeshBasicMaterial({ color: 0xff3b30 }));
+      tail.position.set(0, 1.45, 5.16);
+      g.add(tail);
+    }
+
+    g.add(createDetailedBogie(-3.4, 2));
+    g.add(createDetailedBogie(3.4, 2));
+    return g;
+  }
+
+  trainCars.push(createIndianLocomotive());
+  const labels = ["EOG", "B1", "B2", "A1", "A2", "H1"];
+  for (let i = 0; i < 6; i++) trainCars.push(createDetailedLHBCoach(i === 5, labels[i]));
+  trainCars.forEach(c => worldGroup.add(c));
+
+  // Update UI headers & chapter rail
+  document.getElementById('trainName').textContent = `${plan.num} · ${plan.name}`;
+  document.getElementById('routeSub').textContent = `${plan.from.name} → ${plan.to.name} · ${plan.km.toLocaleString()} km · ${plan.loco}`;
+
+  const scrollTrack = document.getElementById('scrollTrack');
+  const railEl = document.getElementById('rail');
+  scrollTrack.innerHTML = '';
+  railEl.innerHTML = '';
+  window.__railBtns = [];
+  plan.chapters.forEach((c, i) => {
+    const sec = document.createElement('section');
+    sec.className = 'chapter';
+    scrollTrack.appendChild(sec);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.innerHTML = `<span class="lbl">${c.nm}</span><span class="dot"></span>`;
+    btn.addEventListener('click', () => {
+      setAuto(false);
+      lenis.scrollTo((i / (plan.chapters.length - 1)) * maxScroll(), { duration: 1.5 });
+    });
+    railEl.appendChild(btn);
+    window.__railBtns.push(btn);
+  });
 }
 
-function createLocomotive() {
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(2.15, 2.1, 8.8), matLocoBody);
-  body.position.y = 1.65;
-  body.castShadow = true;
-  g.add(body);
+// ---- Route Planner UI Logic ----
+const planner = document.getElementById('planner');
+const fromInput = document.getElementById('fromInput');
+const toInput = document.getElementById('toInput');
+document.getElementById('openPlanner').addEventListener('click', () => planner.classList.toggle('open'));
+document.getElementById('closePlanner').addEventListener('click', () => planner.classList.remove('open'));
+document.getElementById('swapBtn').addEventListener('click', () => {
+  const tmp = fromInput.value; fromInput.value = toInput.value; toInput.value = tmp;
+});
 
-  // Sloped nose cab
-  const nose = new THREE.Mesh(new THREE.BoxGeometry(2.05, 1.55, 1.6), matLocoBody);
-  nose.position.set(0, 1.38, -4.8);
-  nose.rotation.x = 0.22;
-  g.add(nose);
-
-  const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.52, 0.18), matWindow);
-  windshield.position.set(0, 2.08, -4.45);
-  windshield.rotation.x = -0.25;
-  g.add(windshield);
-
-  const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.24, 9.0), matStripeAmber);
-  stripe.position.set(0, 1.15, 0);
-  g.add(stripe);
-
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.22, 8.4), matRoof);
-  roof.position.y = 2.78;
-  g.add(roof);
-
-  // Diamond pantograph
-  const panto = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.85, 0.9), matRoof);
-  panto.position.set(0, 3.28, -2.0);
-  g.add(panto);
-
-  // Headlamp + real SpotLight
-  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfff4d6 }));
-  lamp.position.set(0, 1.25, -5.55);
-  g.add(lamp);
-
-  const spot = new THREE.SpotLight(0xffe8b8, 38, 85, 0.42, 0.55, 1.3);
-  spot.position.set(0, 1.35, -5.4);
-  const targetObj = new THREE.Object3D();
-  targetObj.position.set(0, 0.3, -34);
-  g.add(targetObj);
-  spot.target = targetObj;
-  g.add(spot);
-
-  g.add(createBogie(-2.9));
-  g.add(createBogie(2.9));
-  const rearCoupler = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.35, 0.65), matDark);
-  rearCoupler.position.set(0, 0.92, 4.55);
-  g.add(rearCoupler);
-  g.userData.spot = spot;
-  return g;
+function startJourney(fromVal, toVal) {
+  setAuto(false);
+  const plan = buildRoutePlan(fromVal, toVal);
+  lastChapter = -1;
+  buildWorld(plan);
+  lenis.scrollTo(0, { immediate: true });
+  planner.classList.remove('open');
 }
+document.getElementById('launchBtn').addEventListener('click', () => startJourney(fromInput.value, toInput.value));
+document.querySelectorAll('.presets button').forEach(b => {
+  b.addEventListener('click', () => {
+    fromInput.value = b.dataset.from;
+    toInput.value = b.dataset.to;
+    startJourney(b.dataset.from, b.dataset.to);
+  });
+});
 
-function createCoach(isTail) {
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(2.12, 2.05, 10.2), matCoachBody);
-  body.position.y = 1.62;
-  body.castShadow = true;
-  g.add(body);
-
-  // Accordion vestibule gangway bellows + couplers at both ends
-  for (const dz of [-5.22, 5.22]) {
-    if (isTail && dz > 0) continue;
-    const gangway = new THREE.Mesh(new THREE.BoxGeometry(1.38, 1.82, 0.48), matDark);
-    gangway.position.set(0, 1.60, dz);
-    g.add(gangway);
-  }
-
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.22, 10.0), matRoof);
-  roof.position.y = 2.72;
-  g.add(roof);
-
-  // Roof HVAC pods
-  for (const dz of [-2.8, 2.8]) {
-    const hvac = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.22, 1.6), matRoof);
-    hvac.position.set(0, 2.9, dz);
-    g.add(hvac);
-  }
-
-  // Livery stripes
-  const s1 = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.16, 10.22), matStripeCream);
-  s1.position.y = 1.05;
-  g.add(s1);
-  const s2 = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.09, 10.22), matStripeAmber);
-  s2.position.y = 0.90;
-  g.add(s2);
-
-  // Lit passenger windows along both sides
-  for (let i = -3; i <= 3; i++) {
-    const win = new THREE.Mesh(new THREE.BoxGeometry(2.17, 0.56, 0.85), matWindow);
-    win.position.set(0, 1.82, i * 1.25);
-    g.add(win);
-  }
-
-  if (isTail) {
-    const tail = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), new THREE.MeshBasicMaterial({ color: 0xff3b30 }));
-    tail.position.set(0, 1.35, 5.15);
-    g.add(tail);
-  }
-
-  g.add(createBogie(-3.4));
-  g.add(createBogie(3.4));
-  return g;
-}
-
-const trainCars = [createLocomotive()];
-for (let i = 0; i < 5; i++) trainCars.push(createCoach(i === 4));
-trainCars.forEach(c => scene.add(c));
-
-// ---- GSAP ScrollTrigger + Lenis Single Loop ----
+// ---- GSAP ScrollTrigger + Lenis Single Render Loop ----
 gsap.registerPlugin(ScrollTrigger);
 const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lenis = new Lenis({ lerp: reducedMotion ? 1 : 0.075, smoothWheel: true });
 window.__lenis = lenis;
-
-let scrollProgress = 0;
-lenis.on('scroll', (e) => {
-  scrollProgress = e.progress;
-  ScrollTrigger.update();
-});
+lenis.on('scroll', () => ScrollTrigger.update());
 
 const hintEl = document.getElementById('hint');
 const progEl = document.getElementById('prog');
@@ -694,33 +1186,30 @@ let lastChapter = -1;
 function toMin(s){ const [h,m] = s.split(':').map(Number); return h*60+m; }
 function fmtT(v){ v=((Math.round(v)%1440)+1440)%1440; return `${String(Math.floor(v/60)).padStart(2,'0')}:${String(v%60).padStart(2,'0')}`; }
 
-// Camera waypoints in local train space (offset from loco, look offset)
 function getCameraRig(pp) {
   const keys = [
-    { at:0.00, off:new THREE.Vector3(14, 5.5, -14), look:new THREE.Vector3(0, 1.5, -8),  fov:46 },
-    { at:0.26, off:new THREE.Vector3(11, 3.0, 12),  look:new THREE.Vector3(0, 1.6, 10),  fov:44 },
-    { at:0.49, off:new THREE.Vector3(0.0, 2.5, 11.5),look:new THREE.Vector3(0, 2.0, -14),fov:54 },
+    { at:0.00, off:new THREE.Vector3(14, 5.2, -14), look:new THREE.Vector3(0, 1.8, -8),  fov:46 },
+    { at:0.26, off:new THREE.Vector3(11, 3.0, 12),  look:new THREE.Vector3(0, 1.8, 10),  fov:44 },
+    { at:0.49, off:new THREE.Vector3(0.0, 2.6, 11.5),look:new THREE.Vector3(0, 2.1, -14),fov:54 },
     { at:0.74, off:new THREE.Vector3(-21, 9.5, 22), look:new THREE.Vector3(0, 0.5, 16),  fov:42 },
-    { at:1.00, off:new THREE.Vector3(13, 4.4, -16), look:new THREE.Vector3(0, 1.5, 8),   fov:44 }
+    { at:1.00, off:new THREE.Vector3(13, 4.4, -16), look:new THREE.Vector3(0, 1.7, 8),   fov:44 }
   ];
   let i = 0;
   while (i < keys.length - 2 && pp > keys[i+1].at) i++;
   const a = keys[i], b = keys[i+1];
   const t = THREE.MathUtils.smoothstep(pp, a.at, b.at);
-  return {
-    off: a.off.clone().lerp(b.off, t),
-    look: a.look.clone().lerp(b.look, t),
-    fov: THREE.MathUtils.lerp(a.fov, b.fov, t)
-  };
+  return { off: a.off.clone().lerp(b.off, t), look: a.look.clone().lerp(b.look, t), fov: THREE.MathUtils.lerp(a.fov, b.fov, t) };
 }
 
-const cTopNight = new THREE.Color(0x050814), cTopDawn = new THREE.Color(0x1f4b7a), cTopMorn = new THREE.Color(0x3a87bd);
-const cMidNight = new THREE.Color(0x10182e), cMidDawn = new THREE.Color(0xa66a6a), cMidMorn = new THREE.Color(0x9bc4d8);
+const cTopNight = new THREE.Color(0x050814), cTopDawn = new THREE.Color(0x245282), cTopMorn = new THREE.Color(0x3a87bd);
+const cMidNight = new THREE.Color(0x10182e), cMidDawn = new THREE.Color(0xb06c68), cMidMorn = new THREE.Color(0x9bc4d8);
 const cBotNight = new THREE.Color(0x1e2844), cBotDawn = new THREE.Color(0xf4a86c), cBotMorn = new THREE.Color(0xede1c4);
 const cFogNight = new THREE.Color(0x070b15), cFogMorn = new THREE.Color(0xaec8d6);
 
-// Exact physical arc-length offsets from locomotive center so cars & vestibules lock together
-const carArcOffsets = [0, 9.75, 20.20, 30.65, 41.10, 51.55];
+const carArcOffsets = [0, 9.75, 20.20, 30.65, 41.10, 51.55, 62.00];
+
+// Initialize default Mumbai -> Goa route
+buildWorld(buildRoutePlan("Mumbai", "Goa"));
 
 gsap.ticker.add((time) => {
   lenis.raf(time * 1000);
@@ -728,25 +1217,22 @@ gsap.ticker.add((time) => {
   const pp = THREE.MathUtils.clamp((lenis.scroll || 0) / maxS, 0, 1);
 
   progEl.style.width = `${(pp * 100).toFixed(2)}%`;
-  if (pp > 0.03) hintEl.style.opacity = '0'; else hintEl.style.opacity = '1';
+  hintEl.style.opacity = pp > 0.03 ? '0' : '1';
 
-  // Position 6 cars along the 3D spline using exact arc-length offsets
+  // Position 7 cars along spline
   const headU = THREE.MathUtils.lerp(0.08, 0.94, pp);
   trainCars.forEach((car, idx) => {
     const u = THREE.MathUtils.clamp(headU - carArcOffsets[idx] / totalTrackLen, 0.002, 0.998);
-    const pt = trackCurve.getPointAt(u);
-    const ahead = trackCurve.getPointAt(Math.min(0.999, u + 0.003));
+    const pt = trackCurve.getPointAt(u), ahead = trackCurve.getPointAt(Math.min(0.999, u + 0.003));
     car.position.copy(pt);
     car.lookAt(ahead);
-    // Note: locomotive & coaches face -Z locally, so flip 180 deg around Y to align with +ahead
     car.rotateY(Math.PI);
   });
 
-  // Rotate wheels
-  const wheelAngle = pp * 360 + time * 1.8;
+  const wheelAngle = pp * 380 + time * 1.9;
   for (const w of wheels) w.rotation.x = wheelAngle;
 
-  // Camera rig relative to locomotive
+  // Camera rig + terrain clearance clamp
   const loco = trainCars[0];
   const rig = getCameraRig(pp);
   const tunnelAmt = THREE.MathUtils.smoothstep(headU, 0.43, 0.46) * (1 - THREE.MathUtils.smoothstep(headU, 0.54, 0.57));
@@ -756,13 +1242,9 @@ gsap.ticker.add((time) => {
     .addScaledVector(locoSide, rig.off.x)
     .add(new THREE.Vector3(0, rig.off.y, 0))
     .addScaledVector(locoForward, -rig.off.z);
-
-  // Never let the camera clip below terrain outside the tunnel bore
   if (tunnelAmt < 0.15) {
-    const groundY = sampleTerrainY(camTargetPos.x, camTargetPos.z);
-    camTargetPos.y = Math.max(camTargetPos.y, groundY + 3.0);
+    camTargetPos.y = Math.max(camTargetPos.y, sampleTerrainYFn(camTargetPos.x, camTargetPos.z) + 3.0);
   }
-
   const lookTarget = loco.position.clone()
     .addScaledVector(locoSide, rig.look.x)
     .add(new THREE.Vector3(0, rig.look.y, 0))
@@ -775,7 +1257,7 @@ gsap.ticker.add((time) => {
     camera.updateProjectionMatrix();
   }
 
-  // Atmosphere & lighting transitions
+  // Atmosphere & Weather (Snow for Kashmir/Shimla, Rain for Coast/Ghats, Warm Haze for Desert)
   const dawnMix = THREE.MathUtils.smoothstep(pp, 0.28, 0.65);
   const mornMix = THREE.MathUtils.smoothstep(pp, 0.62, 1.00);
   const nightAmt = 1 - THREE.MathUtils.smoothstep(pp, 0.25, 0.72);
@@ -783,39 +1265,52 @@ gsap.ticker.add((time) => {
   skyUniforms.uTop.value.copy(cTopNight).lerp(cTopDawn, dawnMix).lerp(cTopMorn, mornMix);
   skyUniforms.uMid.value.copy(cMidNight).lerp(cMidDawn, dawnMix).lerp(cMidMorn, mornMix);
   skyUniforms.uBot.value.copy(cBotNight).lerp(cBotDawn, dawnMix).lerp(cBotMorn, mornMix);
+  if (currentPlan.to.biome === "desert") skyUniforms.uBot.value.lerp(new THREE.Color(0xf69b4e), 0.35 * mornMix);
   skyUniforms.uSunGlow.value = THREE.MathUtils.smoothstep(pp, 0.30, 0.85);
   skyUniforms.uSunDir.value.set(0.35, THREE.MathUtils.lerp(0.02, 0.42, mornMix), -0.9).normalize();
 
   starMat.opacity = Math.max(0, 0.9 * (1 - pp * 2.1));
   scene.fog.color.copy(cFogNight).lerp(cFogMorn, mornMix);
-  scene.fog.density = 0.0085 - mornMix * 0.004 + tunnelAmt * 0.015;
+  scene.fog.density = 0.0055 - mornMix * 0.002 + tunnelAmt * 0.015;
 
-  hemiLight.intensity = THREE.MathUtils.lerp(0.65, 1.35, mornMix) * (1 - tunnelAmt * 0.7);
-  sunLight.intensity = THREE.MathUtils.lerp(0.2, 2.2, THREE.MathUtils.smoothstep(pp, 0.32, 0.95));
-  sunLight.position.set(45, THREE.MathUtils.lerp(10, 65, mornMix), -120);
+  hemiLight.intensity = THREE.MathUtils.lerp(0.72, 1.45, mornMix) * (1 - tunnelAmt * 0.7);
+  sunLight.intensity = THREE.MathUtils.lerp(0.25, 2.3, THREE.MathUtils.smoothstep(pp, 0.32, 0.95));
+  sunLight.position.set(45, THREE.MathUtils.lerp(12, 68, mornMix), -120);
 
-  const glow = Math.max(nightAmt, tunnelAmt);
-  matWindow.emissiveIntensity = 0.15 + glow * 1.35;
-  loco.userData.spot.intensity = 10 + glow * 45;
+  // Weather particle update around camera
+  const isSnow = currentPlan.to.biome === "snow" || currentPlan.from.biome === "snow";
+  const isRain = !isSnow && (currentPlan.from.biome === "coast" || currentPlan.to.biome === "coast") && nightAmt > 0.1;
+  weatherMat.opacity = tunnelAmt > 0.3 ? 0 : (isSnow ? 0.75 : (isRain ? 0.35 * nightAmt : 0));
+  weatherMat.size = isSnow ? 0.38 : 0.18;
+  if (weatherMat.opacity > 0.02) {
+    weatherPoints.position.set(loco.position.x, loco.position.y, loco.position.z);
+    const wp = weatherGeo.attributes.position;
+    for (let i = 0; i < weatherCount; i++) {
+      let y = wp.getY(i) - (isSnow ? 0.08 : 0.55);
+      if (y < -2) y = 36;
+      wp.setY(i, y);
+    }
+    wp.needsUpdate = true;
+  }
 
-  // HUD & Chapter Updates
-  const fIdx = pp * (CHAPTERS.length - 1);
-  const near = Math.round(fIdx);
-  const a = CHAPTERS[Math.min(CHAPTERS.length - 1, Math.floor(fIdx))];
-  const b = CHAPTERS[Math.min(CHAPTERS.length - 1, Math.floor(fIdx) + 1)];
+  // HUD & Chapter Sync
+  const chs = currentPlan.chapters;
+  const fIdx = pp * (chs.length - 1), near = Math.round(fIdx);
+  const a = chs[Math.min(chs.length - 1, Math.floor(fIdx))];
+  const b = chs[Math.min(chs.length - 1, Math.floor(fIdx) + 1)];
   const frac = fIdx - Math.floor(fIdx);
   clockEl.textContent = fmtT(toMin(a.tm) + (toMin(b.tm) - toMin(a.tm)) * frac);
   const km = Math.round(a.km + (b.km - a.km) * frac);
-  const sp = pp > 0.985 ? 0 : Math.round(78 + 18 * Math.abs(Math.sin(pp * 14)));
-  telEl.textContent = `${km} KM · ${sp} KM/H`;
+  const sp = pp > 0.985 ? 0 : Math.round((currentPlan.livery === "vande" ? 118 : 88) + 18 * Math.abs(Math.sin(pp * 14)));
+  telEl.textContent = `${km.toLocaleString()} KM · ${sp} KM/H`;
 
   if (near !== lastChapter) {
     lastChapter = near;
-    const ch = CHAPTERS[near];
-    capKicker.textContent = `${String(near + 1).padStart(2, '0')} / 05 · ${ch.km} KM`;
+    const ch = chs[near];
+    capKicker.textContent = `${String(near + 1).padStart(2, '0')} / 05 · ${ch.km.toLocaleString()} KM`;
     capTitle.textContent = ch.ttl;
     capBody.innerHTML = ch.cap;
-    railBtns.forEach((btn, k) => btn.classList.toggle('on', k === near));
+    (window.__railBtns || []).forEach((btn, k) => btn.classList.toggle('on', k === near));
   }
 
   if (window.__kkAudio) window.__kkAudio(time * 1000, pp, near, tunnelAmt);
@@ -823,7 +1318,7 @@ gsap.ticker.add((time) => {
 });
 gsap.ticker.lagSmoothing(0);
 
-// ---- Auto-Ride, Station Jumps & Web Audio ----
+// ---- Auto-Ride & Web Audio ----
 const autoBtn = document.getElementById('autoBtn');
 const sndBtn = document.getElementById('sndBtn');
 let autoOn = false, autoLast = 0;
@@ -851,13 +1346,6 @@ function autoTick(now) {
 autoBtn.addEventListener('click', () => setAuto(!autoOn));
 window.addEventListener('wheel', () => { if (autoOn) setAuto(false); }, { passive: true });
 window.addEventListener('touchmove', () => { if (autoOn) setAuto(false); }, { passive: true });
-
-railBtns.forEach((btn, k) => {
-  btn.addEventListener('click', () => {
-    setAuto(false);
-    lenis.scrollTo((k / (CHAPTERS.length - 1)) * maxScroll(), { duration: 1.6 });
-  });
-});
 
 let actx = null, master = null, filter = null, rg = null, soundOn = false, nextClack = 0, stepIdx = 0;
 function initAudio() {
@@ -897,6 +1385,7 @@ window.__kkAudio = function(now, pp, near, tunnelAmt) {
   }
 };
 window.addEventListener('keydown', (e) => {
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
   if (e.code === 'Space') { e.preventDefault(); setAuto(!autoOn); }
   else if (e.key === 'm' || e.key === 'M') setSound(!soundOn);
 });
