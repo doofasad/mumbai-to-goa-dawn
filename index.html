@@ -550,7 +550,7 @@ function buildWorld(plan) {
   }
   terrainGeo.setAttribute('color', new THREE.BufferAttribute(tCol, 3));
   terrainGeo.computeVertexNormals();
-  const terrain = new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0.04 }));
+  const terrain = new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0.04, flatShading: true }));
   terrain.receiveShadow = true;
   worldGroup.add(terrain);
 
@@ -563,9 +563,16 @@ function buildWorld(plan) {
   river.position.set(bMidPt.x, bMidPt.y - (plan.bridgeType === "chenab" ? 21.0 : 13.0), bMidPt.z);
   worldGroup.add(river);
 
-  // Sleepers & Rails
+  // Contoured Pre-stressed Concrete Sleepers (from reference asset topology) & Rails
   const dummy = new THREE.Object3D(), sleeperCount = 1350;
-  const sleepers = new THREE.InstancedMesh(new THREE.BoxGeometry(2.5, 0.14, 0.28), new THREE.MeshStandardMaterial({ color: 0x262930, roughness: 0.9 }), sleeperCount);
+  const slShape = new THREE.Shape();
+  slShape.moveTo(-1.28, -0.06); slShape.lineTo(1.28, -0.06);
+  slShape.lineTo(1.18, 0.12); slShape.lineTo(0.45, 0.12);
+  slShape.lineTo(0.32, 0.06); slShape.lineTo(-0.32, 0.06);
+  slShape.lineTo(-0.45, 0.12); slShape.lineTo(-1.18, 0.12); slShape.closePath();
+  const sleeperGeo = new THREE.ExtrudeGeometry(slShape, { depth: 0.26, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 1 });
+  sleeperGeo.translate(0, -0.08, -0.13);
+  const sleepers = new THREE.InstancedMesh(sleeperGeo, new THREE.MeshStandardMaterial({ color: 0x5c5852, roughness: 0.92 }), sleeperCount);
   for (let i = 0; i < sleeperCount; i++) {
     const u = i / (sleeperCount - 1), pt = trackCurve.getPointAt(u), tan = trackCurve.getTangentAt(u);
     dummy.position.copy(pt).add(new THREE.Vector3(0, -0.1, 0)); dummy.lookAt(pt.clone().add(tan)); dummy.updateMatrix();
@@ -702,100 +709,173 @@ function buildWorld(plan) {
     g.position.z = zPos; return g;
   }
 
+  // Shared beveled polygonal cross-section for Indian Railways WAP-7 / WDP-4D gable-roofed locomotive
+  const locoProfile = new THREE.Shape();
+  locoProfile.moveTo(-1.08, 0.86); locoProfile.lineTo(1.08, 0.86);
+  locoProfile.lineTo(1.13, 1.02); locoProfile.lineTo(1.13, 2.74);
+  locoProfile.lineTo(0.86, 3.04); locoProfile.lineTo(0.0, 3.16);
+  locoProfile.lineTo(-0.86, 3.04); locoProfile.lineTo(-1.13, 2.74);
+  locoProfile.lineTo(-1.13, 1.02); locoProfile.closePath();
+  const locoBodyGeo = new THREE.ExtrudeGeometry(locoProfile, { depth: 9.4, bevelEnabled: true, bevelThickness: 0.14, bevelSize: 0.06, bevelSegments: 2 });
+  locoBodyGeo.translate(0, 0, -4.7);
+
+  // Curved-roof + chamfered-tumblehome LHB coach polygonal profile
+  const lhbProfile = new THREE.Shape();
+  lhbProfile.moveTo(-1.02, 0.84); lhbProfile.lineTo(1.02, 0.84);
+  lhbProfile.lineTo(1.09, 1.08); lhbProfile.lineTo(1.09, 2.76);
+  lhbProfile.quadraticCurveTo(0.88, 3.06, 0.0, 3.12);
+  lhbProfile.quadraticCurveTo(-0.88, 3.06, -1.09, 2.76);
+  lhbProfile.lineTo(-1.09, 1.08); lhbProfile.closePath();
+  const lhbBodyGeo = new THREE.ExtrudeGeometry(lhbProfile, { depth: 10.0, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.04, bevelSegments: 2 });
+  lhbBodyGeo.translate(0, 0, -5.0);
+
   function createIndianLocomotive() {
     const g = new THREE.Group();
-    const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.28, 10.0), matDark);
-    chassis.position.y = 0.72; g.add(chassis);
-    const tank = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.52, 3.6), matDark);
-    tank.position.y = 0.42; g.add(tank);
+    // Underframe chassis, central battery box & cylindrical air brake reservoirs (from wireframe!)
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.24, 10.2), matDark);
+    chassis.position.y = 0.74; g.add(chassis);
+    const batBox = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.56, 2.8), matRoof);
+    batBox.position.set(0, 0.44, 0.2); g.add(batBox);
+    for (const rz of [-1.6, 1.9]) {
+      for (const rx of [-0.88, 0.88]) {
+        const res = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.92, 12), matDark);
+        res.rotation.x = Math.PI / 2; res.position.set(rx, 0.58, rz); g.add(res);
+      }
+    }
 
-    const body = new THREE.Mesh(new THREE.BoxGeometry(2.22, 2.08, 8.8), matLoco);
-    body.position.y = 1.80; body.castShadow = true; g.add(body);
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.26, 8.84), matLocoBand);
-    stripe.position.y = 1.28; g.add(stripe);
+    // Beveled Gable-Roofed Polygonal Body
+    const body = new THREE.Mesh(locoBodyGeo, matLoco);
+    body.castShadow = true; g.add(body);
 
-    for (let i = -2; i <= 2; i++) {
-      const grille = new THREE.Mesh(new THREE.BoxGeometry(2.25, 0.68, 0.95), matBand);
-      grille.position.set(0, 2.08, i * 1.32); g.add(grille);
+    // Waist livery band + lower dark sill skirt
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.34, 0.28, 9.56), matLocoBand);
+    stripe.position.y = 1.46; g.add(stripe);
+    const sill = new THREE.Mesh(new THREE.BoxGeometry(2.32, 0.24, 9.64), matBand);
+    sill.position.y = 0.98; g.add(sill);
+
+    // Machine-room 2x2 louver grilles + corridor window
+    for (const gz of [-2.4, 2.4]) {
+      const grille = new THREE.Mesh(new THREE.BoxGeometry(2.33, 0.92, 1.15), matBand);
+      grille.position.set(0, 2.15, gz); g.add(grille);
     }
     const plateMat = new THREE.MeshBasicMaterial({ map: numPlateTex });
-    for (const sx of [-1.13, 1.13]) {
-      const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 0.36), plateMat);
-      pl.position.set(sx, 1.28, -2.6); pl.rotation.y = sx > 0 ? Math.PI/2 : -Math.PI/2; g.add(pl);
+    for (const sx of [-1.18, 1.18]) {
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 0.38), plateMat);
+      pl.position.set(sx, 1.46, 0); pl.rotation.y = sx > 0 ? Math.PI/2 : -Math.PI/2; g.add(pl);
     }
 
-    const nose = new THREE.Mesh(new THREE.BoxGeometry(2.14, 1.65, plan.loco === "VB-EMU" ? 2.6 : 1.8), matLoco);
-    nose.position.set(0, 1.48, plan.loco === "VB-EMU" ? -5.1 : -4.9);
-    nose.rotation.x = plan.loco === "VB-EMU" ? 0.42 : 0.24; g.add(nose);
-    const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.56, 0.22), matWindow);
-    windshield.position.set(0, 2.20, -4.55); windshield.rotation.x = -0.26; g.add(windshield);
-    const skirt = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.42, 0.85), matHazard);
-    skirt.position.set(0, 0.36, -5.35); skirt.rotation.x = 0.35; g.add(skirt);
+    // Front Cab Nose & Details (from WAP-7 wireframe 0bba5279...jpg)
+    const frontZ = -4.84;
+    if (plan.loco === "VB-EMU") {
+      const bullet = new THREE.Mesh(new THREE.ConeGeometry(1.16, 2.6, 8), matLoco);
+      bullet.rotation.x = -Math.PI / 2; bullet.scale.set(1.0, 1.0, 0.95);
+      bullet.position.set(0, 1.68, -5.3); g.add(bullet);
+    }
+    // Twin windshields with protective vertical wire-mesh grilles
+    for (const wx of [-0.52, 0.52]) {
+      const glass = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.56, 0.08), matWindow);
+      glass.position.set(wx, 2.38, frontZ); g.add(glass);
+      for (let b = -3; b <= 3; b++) {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.56, 0.04), matDark);
+        bar.position.set(wx + b * 0.10, 2.38, frontZ - 0.04); g.add(bar);
+      }
+    }
+    // Hooded roof flasher light + twin trumpet air horns
+    const flasher = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.28, 10), matDark);
+    flasher.rotation.x = Math.PI / 2; flasher.position.set(0, 3.24, frontZ + 0.35); g.add(flasher);
+    for (const hx of [-0.42, 0.42]) {
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.28, 8), matRoof);
+      horn.rotation.x = -Math.PI / 2; horn.position.set(hx, 3.16, frontZ + 0.4); g.add(horn);
+    }
+    // Central twin-bulb round headlight pod + flanking vertical marker lamps + wrap grab-rail
+    const hlPod = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.28, 0.12), matDark);
+    hlPod.position.set(0, 1.56, frontZ - 0.03); g.add(hlPod);
+    for (const lx of [-0.14, 0.14]) {
+      const lens = new THREE.Mesh(new THREE.SphereGeometry(0.10, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfff6dc }));
+      lens.position.set(lx, 1.56, frontZ - 0.08); g.add(lens);
+    }
+    for (const mx of [-0.82, 0.82]) {
+      const mkBox = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.36, 0.10), matDark);
+      mkBox.position.set(mx, 1.56, frontZ - 0.02); g.add(mkBox);
+      const mk = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffe4a8 }));
+      mk.position.set(mx, 1.64, frontZ - 0.06); g.add(mk);
+    }
+    const grabBar = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.04, 0.04), matStripe);
+    grabBar.position.set(0, 1.84, frontZ - 0.06); g.add(grabBar);
 
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.22, 8.6), matRoof);
-    roof.position.y = 2.92; g.add(roof);
+    // Twin large circular side buffers + central CBC coupler + slatted cattle guard
+    const bufferGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.36, 14);
+    for (const bx of [-0.82, 0.82]) {
+      const buf = new THREE.Mesh(bufferGeo, matDark);
+      buf.rotation.x = Math.PI / 2; buf.position.set(bx, 0.82, frontZ - 0.18); g.add(buf);
+    }
+    const cbc = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.30, 0.42), matDark);
+    cbc.position.set(0, 0.82, frontZ - 0.18); g.add(cbc);
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(2.10, 0.44, 0.18), matHazard);
+    guard.position.set(0, 0.38, frontZ - 0.10); g.add(guard);
+
+    // Roof 25kV ceramic insulators & articulated pantographs (or diesel exhaust)
     if (plan.elec) {
       for (const pz of [-2.4, 2.4]) {
-        const base = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.14, 1.05), matDark); base.position.set(0, 3.08, pz); g.add(base);
-        const arm1 = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.85, 0.10), matAccent); arm1.position.set(0, 3.45, pz - 0.18); arm1.rotation.x = 0.42; g.add(arm1);
-        const arm2 = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.85, 0.10), matAccent); arm2.position.set(0, 3.45, pz + 0.18); arm2.rotation.x = -0.42; g.add(arm2);
-        const pan = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.08, 0.28), matRoof); pan.position.set(0, 3.84, pz); g.add(pan);
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.12, 1.05), matDark); base.position.set(0, 3.16, pz); g.add(base);
+        for (const ix of [-0.36, 0.36]) {
+          const ins = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.10, 0.28, 8), matLocoBand);
+          ins.position.set(ix, 3.24, pz); g.add(ins);
+        }
+        const arm1 = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.85, 0.09), matAccent); arm1.position.set(0, 3.55, pz - 0.18); arm1.rotation.x = 0.42; g.add(arm1);
+        const arm2 = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.85, 0.09), matAccent); arm2.position.set(0, 3.55, pz + 0.18); arm2.rotation.x = -0.42; g.add(arm2);
+        const pan = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.07, 0.26), matRoof); pan.position.set(0, 3.92, pz); g.add(pan);
       }
     } else {
-      const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.45, 10), matDark);
-      exhaust.position.set(0, 3.18, 0.6); g.add(exhaust);
+      const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.48, 10), matDark);
+      exhaust.position.set(0, 3.26, 0.6); g.add(exhaust);
     }
 
-    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.20, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfff6dc }));
-    lamp.position.set(0, 1.42, -5.68); g.add(lamp);
-    for (const mx of [-0.72, 0.72]) {
-      const mk = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffe4a8 }));
-      mk.position.set(mx, 0.92, -5.60); g.add(mk);
-    }
     const spot = new THREE.SpotLight(0xffe9ba, 42, 95, 0.42, 0.55, 1.25);
-    spot.position.set(0, 1.50, -5.5);
+    spot.position.set(0, 1.56, frontZ - 0.1);
     const targetObj = new THREE.Object3D(); targetObj.position.set(0, 0.2, -38); g.add(targetObj); spot.target = targetObj; g.add(spot);
 
     g.add(createDetailedBogie(-3.0, 3)); g.add(createDetailedBogie(3.0, 3));
     const rearCoupler = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.36, 0.70), matDark);
-    rearCoupler.position.set(0, 0.92, 4.58); g.add(rearCoupler);
+    rearCoupler.position.set(0, 0.92, 4.78); g.add(rearCoupler);
     g.userData.spot = spot; return g;
   }
 
   function createDetailedLHBCoach(isTail) {
     const g = new THREE.Group();
-    const under = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.24, 10.2), matDark); under.position.y = 0.72; g.add(under);
+    const under = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.22, 10.1), matDark); under.position.y = 0.72; g.add(under);
     for (const tz of [-1.4, 0.1, 1.5]) {
       const box = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.38, 1.15), matDark); box.position.set(0, 0.46, tz); g.add(box);
     }
-    const body = new THREE.Mesh(new THREE.BoxGeometry(2.14, 2.08, 10.2), matCoach); body.position.y = 1.78; body.castShadow = true; g.add(body);
-    const band = new THREE.Mesh(new THREE.BoxGeometry(2.155, 0.76, 10.21), matBand); band.position.y = 1.92; g.add(band);
-    const s1 = new THREE.Mesh(new THREE.BoxGeometry(2.17, 0.15, 10.22), matStripe); s1.position.y = 1.18; g.add(s1);
-    const s2 = new THREE.Mesh(new THREE.BoxGeometry(2.17, 0.08, 10.22), matAccent); s2.position.y = 1.03; g.add(s2);
+    // Curved-roof + chamfered LHB polygonal shell
+    const body = new THREE.Mesh(lhbBodyGeo, matCoach); body.castShadow = true; g.add(body);
+    const band = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.76, 10.12), matBand); band.position.y = 1.92; g.add(band);
+    const s1 = new THREE.Mesh(new THREE.BoxGeometry(2.25, 0.15, 10.14), matStripe); s1.position.y = 1.20; g.add(s1);
+    const s2 = new THREE.Mesh(new THREE.BoxGeometry(2.25, 0.08, 10.14), matAccent); s2.position.y = 1.05; g.add(s2);
 
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.24, 10.0), matRoof); roof.position.y = 2.90; g.add(roof);
+    // Twin RMPU AC pods on curved roof
     for (const dz of [-2.8, 2.8]) {
-      const hvac = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.24, 1.7), matRoof); hvac.position.set(0, 3.10, dz); g.add(hvac);
+      const hvac = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.22, 1.7), matRoof); hvac.position.set(0, 3.14, dz); g.add(hvac);
     }
     const boardMat = new THREE.MeshBasicMaterial({ map: destBoardTex });
     for (const dz of [-4.45, 4.45]) {
-      const door = new THREE.Mesh(new THREE.BoxGeometry(2.165, 1.76, 0.78), matDoor); door.position.set(0, 1.66, dz); g.add(door);
-      const doorWin = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.56, 0.26), matWindow); doorWin.position.set(0, 1.96, dz); g.add(doorWin);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(2.25, 1.76, 0.78), matDoor); door.position.set(0, 1.66, dz); g.add(door);
+      const doorWin = new THREE.Mesh(new THREE.BoxGeometry(2.27, 0.56, 0.26), matWindow); doorWin.position.set(0, 1.96, dz); g.add(doorWin);
     }
-    for (const sx of [-1.09, 1.09]) {
+    for (const sx of [-1.14, 1.14]) {
       const bd = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.27), boardMat);
       bd.position.set(sx, 1.38, 0); bd.rotation.y = sx > 0 ? Math.PI/2 : -Math.PI/2; g.add(bd);
     }
     for (let i = -3; i <= 3; i++) {
-      const win = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.56, 0.88), matWindow); win.position.set(0, 1.92, i * 1.12); g.add(win);
+      const win = new THREE.Mesh(new THREE.BoxGeometry(2.27, 0.56, 0.88), matWindow); win.position.set(0, 1.92, i * 1.12); g.add(win);
     }
     for (const dz of [-5.22, 5.22]) {
       if (isTail && dz > 0) continue;
-      const gangway = new THREE.Mesh(new THREE.BoxGeometry(1.42, 1.84, 0.50), matDark); gangway.position.set(0, 1.74, dz); g.add(gangway);
+      const gangway = new THREE.Mesh(new THREE.BoxGeometry(1.42, 1.84, 0.52), matDark); gangway.position.set(0, 1.74, dz); g.add(gangway);
     }
     if (isTail) {
       const tail = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), new THREE.MeshBasicMaterial({ color: 0xff3b30 }));
-      tail.position.set(0, 1.45, 5.16); g.add(tail);
+      tail.position.set(0, 1.45, 5.14); g.add(tail);
     }
     g.add(createDetailedBogie(-3.4, 2)); g.add(createDetailedBogie(3.4, 2));
     return g;
