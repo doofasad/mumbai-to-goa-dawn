@@ -107,8 +107,9 @@ html,body{margin:0;background:#04060b;color:var(--ink);font-family:var(--sans);o
 
 @media(max-width:768px){
   .topbar{left:14px;right:14px;top:calc(12px + env(safe-area-inset-top,0px))}
-  .controls{right:14px;top:calc(64px + env(safe-area-inset-top,0px))}
-  .planner{left:14px;top:calc(62px + env(safe-area-inset-top,0px))}
+  .brand{min-width:0;max-width:calc(100vw - 125px)}
+  .controls{left:14px;right:auto;top:calc(116px + env(safe-area-inset-top,0px))}
+  .planner{left:14px;top:calc(154px + env(safe-area-inset-top,0px))}
   .rail{right:12px;gap:12px}
   .rail .lbl{display:none}
   .caption{left:14px;right:40px;width:auto;bottom:calc(20px + env(safe-area-inset-bottom,0px))}
