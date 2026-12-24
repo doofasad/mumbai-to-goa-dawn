@@ -155,11 +155,11 @@ html,body{margin:0;background:#04060b;color:var(--ink);font-family:var(--sans);o
   <div class="planner-grid">
     <div class="field">
       <label for="fromInput">FROM STATION / CITY</label>
-      <input id="fromInput" list="cityList" value="Mumbai" placeholder="e.g. Delhi, Chennai, Kashmir">
+      <input id="fromInput" list="cityList" value="Mumbai" maxlength="80" required placeholder="e.g. Delhi, Chennai, Kashmir">
     </div>
     <div class="field">
       <label for="toInput">TO STATION / CITY</label>
-      <input id="toInput" list="cityList" value="Goa" placeholder="e.g. Kolkata, Kochi, Rajasthan">
+      <input id="toInput" list="cityList" value="Goa" maxlength="80" required placeholder="e.g. Kolkata, Kochi, Rajasthan">
     </div>
   </div>
   <datalist id="cityList">
@@ -239,12 +239,12 @@ const FAMOUS_ROUTES = {
 };
 
 function resolveCity(raw) {
-  const k = String(raw || "").trim().toLowerCase();
+  const clean = String(raw || "").trim() || "Bharat Jn";
+  const k = clean.toLowerCase();
   if (CITIES[k]) return { key: k, ...CITIES[k] };
   for (const [ck, cv] of Object.entries(CITIES)) {
     if (cv.name.toLowerCase().includes(k) || ck.includes(k) || k.includes(ck)) return { key: ck, ...cv };
   }
-  const clean = (raw || "Bharat Jn").trim();
   const hash = [...clean].reduce((a, c) => a + c.charCodeAt(0), 0);
   const biomes = ["plains", "ghats", "coast", "desert", "snow"];
   return {
@@ -253,6 +253,12 @@ function resolveCity(raw) {
     lat: 12 + (hash % 20), lon: 72 + (hash % 18),
     biome: biomes[hash % biomes.length], mid: biomes[(hash + 2) % biomes.length]
   };
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
 }
 
 function haversineKm(a, b) {
@@ -292,15 +298,15 @@ function buildRoutePlan(fromRaw, toRaw) {
 
   const mid3Title = hasTunnel ? `${fmtM(d0 + durMin*0.48)} · ${tunnel}` : `${fmtM(d0 + durMin*0.48)} · ${to.biome.toUpperCase()} RUN`;
   const mid3Cap = hasTunnel
-    ? `Plunging through <b>${tunnel}</b>. Twin headlight beams cut through the stone bore.`
-    : `Powering across the open <b>${to.biome}</b> heartland at full 115 km/h line speed.`;
+    ? `Plunging through <b>${escapeHTML(tunnel)}</b>. Twin headlight beams cut through the stone bore.`
+    : `Powering across the open <b>${escapeHTML(to.biome)}</b> heartland at full 115 km/h line speed.`;
 
   const chapters = [
-    { nm: from.code, tm: fmtM(d0),               km: 0,                  ttl: `${fmtM(d0)} · ${from.name}`,          cap: `Departing ${from.name} on <b>${num} ${name}</b> behind a ${loco}. ${km.toLocaleString()} km ahead.` },
+    { nm: from.code, tm: fmtM(d0),               km: 0,                  ttl: `${fmtM(d0)} · ${from.name}`,          cap: `Departing ${escapeHTML(from.name)} on <b>${escapeHTML(num)} ${escapeHTML(name)}</b> behind a ${escapeHTML(loco)}. ${km.toLocaleString()} km ahead.` },
     { nm: midBiome.toUpperCase(), tm: fmtM(d0 + durMin*0.26), km: Math.round(km*0.26), ttl: `${fmtM(d0 + durMin*0.26)} · ${midBiome.toUpperCase()}`, cap: `Settling into cruising speed through the <b>${midBiome}</b> corridor.` },
     { nm: hasTunnel ? "TUNNEL" : "PLAINS", tm: fmtM(d0 + durMin*0.48), km: Math.round(km*0.48), ttl: mid3Title, cap: mid3Cap },
-    { nm: "BRIDGE",  tm: fmtM(d0 + durMin*0.72), km: Math.round(km*0.72),ttl: `${fmtM(d0 + durMin*0.72)} · ${bridge}`, cap: `Crossing <b>${bridge}</b> high above the river valley.` },
-    { nm: to.code,   tm: fmtM(d0 + durMin),      km: km,                 ttl: `${fmtM(d0 + durMin)} · ${to.name}`,     cap: `Rolling into <b>${to.name}</b>. ${km.toLocaleString()} km completed.` }
+    { nm: "BRIDGE",  tm: fmtM(d0 + durMin*0.72), km: Math.round(km*0.72),ttl: `${fmtM(d0 + durMin*0.72)} · ${bridge}`, cap: `Crossing <b>${escapeHTML(bridge)}</b> high above the river valley.` },
+    { nm: to.code,   tm: fmtM(d0 + durMin),      km: km,                 ttl: `${fmtM(d0 + durMin)} · ${to.name}`,     cap: `Rolling into <b>${escapeHTML(to.name)}</b>. ${km.toLocaleString()} km completed.` }
   ];
 
   return { from, to, num, name, livery, loco, elec, km, durMin, dep, bridge, bridgeType, tunnel, hasTunnel, midBiome, curveAmp, curveFreq, bridgeU, tunnelU, phase, chapters };
@@ -486,9 +492,28 @@ scene.add(worldGroup);
 let trackCurve = null, totalTrackLen = 1, wheels = [], trainCars = [], currentPlan = null;
 let sampleTerrainYFn = () => 0;
 
+function disposeWorld(group) {
+  scene.remove(group);
+  const geometries = new Set(), materials = new Set(), textures = new Set();
+  group.traverse(object => {
+    if (object.geometry) geometries.add(object.geometry);
+    const objectMaterials = Array.isArray(object.material) ? object.material : [object.material];
+    for (const material of objectMaterials) {
+      if (!material) continue;
+      materials.add(material);
+      for (const value of Object.values(material)) {
+        if (value && value.isTexture) textures.add(value);
+      }
+    }
+  });
+  for (const texture of textures) texture.dispose();
+  for (const geometry of geometries) geometry.dispose();
+  for (const material of materials) material.dispose();
+}
+
 function buildWorld(plan) {
   currentPlan = plan;
-  scene.remove(worldGroup);
+  disposeWorld(worldGroup);
   worldGroup = new THREE.Group();
   scene.add(worldGroup);
   wheels = []; trainCars = [];
@@ -893,7 +918,9 @@ function buildWorld(plan) {
   plan.chapters.forEach((c, i) => {
     const sec = document.createElement('section'); sec.className = 'chapter'; scrollTrack.appendChild(sec);
     const btn = document.createElement('button'); btn.type = 'button';
-    btn.innerHTML = `<span class="lbl">${c.nm}</span><span class="dot"></span>`;
+    const label = document.createElement('span'); label.className = 'lbl'; label.textContent = c.nm;
+    const dot = document.createElement('span'); dot.className = 'dot';
+    btn.append(label, dot);
     btn.addEventListener('click', () => { setAuto(false); lenis.scrollTo((i / (plan.chapters.length - 1)) * maxScroll(), { duration: 1.5 }); });
     railEl.appendChild(btn); window.__railBtns.push(btn);
   });
@@ -904,8 +931,21 @@ const planner = document.getElementById('planner'), fromInput = document.getElem
 document.getElementById('openPlanner').addEventListener('click', () => planner.classList.toggle('open'));
 document.getElementById('closePlanner').addEventListener('click', () => planner.classList.remove('open'));
 document.getElementById('swapBtn').addEventListener('click', () => { const t = fromInput.value; fromInput.value = toInput.value; toInput.value = t; });
-function startJourney(f, t) { setAuto(false); lastChapter = -1; buildWorld(buildRoutePlan(f, t)); lenis.scrollTo(0, { immediate: true }); planner.classList.remove('open'); }
+function startJourney(f, t) {
+  fromInput.setCustomValidity('');
+  toInput.setCustomValidity('');
+  if (!fromInput.reportValidity() || !toInput.reportValidity()) return;
+  if (resolveCity(f).key === resolveCity(t).key) {
+    toInput.setCustomValidity('Choose a destination different from the origin.');
+    toInput.reportValidity();
+    toInput.focus();
+    return;
+  }
+  setAuto(false); lastChapter = -1; buildWorld(buildRoutePlan(f, t)); lenis.scrollTo(0, { immediate: true }); planner.classList.remove('open');
+}
 document.getElementById('launchBtn').addEventListener('click', () => startJourney(fromInput.value, toInput.value));
+fromInput.addEventListener('input', () => fromInput.setCustomValidity(''));
+toInput.addEventListener('input', () => toInput.setCustomValidity(''));
 document.querySelectorAll('.presets button').forEach(b => b.addEventListener('click', () => {
   fromInput.value = b.dataset.from; toInput.value = b.dataset.to; startJourney(b.dataset.from, b.dataset.to);
 }));
